@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c0b33">
+<title>PDF - Study Zone</title>
+<style>
+:root { --ink:#1c0b33; --primary:#c4206b; --saffron:#ffb703; --bg:#2a2438; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: #fff; font-family: 'Hind','Noto Sans Devanagari','Segoe UI',sans-serif; }
+.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; gap: 8px; background: var(--ink); padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; box-shadow: 0 2px 12px rgba(0,0,0,.35); }
+.bar h1 { flex: 1; min-width: 0; font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar small { display: block; font-size: .72rem; font-weight: 400; opacity: .7; }
+.btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: rgba(255,255,255,.12); color: #fff; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn:active { background: rgba(255,255,255,.25); }
+.btn.on { background: var(--saffron); color: #3b2600; }
+.btn:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+#pages { padding: calc(64px + env(safe-area-inset-top, 0px)) 0 40px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pg { background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.4); position: relative; max-width: 100%; }
+.pg canvas { display: block; width: 100%; height: auto; }
+.pg::after { content: ""; position: absolute; inset: 0; background: url(/logo.png) center / 38% auto no-repeat; opacity: .09; pointer-events: none; }
+.pg::before { content: ""; position: absolute; right: 10px; bottom: 10px; width: 9%; min-width: 28px; max-width: 56px; aspect-ratio: 1; background: url(/logo.png) center / contain no-repeat; opacity: .85; pointer-events: none; z-index: 2; }
+#state { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; z-index: 5; pointer-events: none; }
+#state.err { pointer-events: auto; }
+#state p { max-width: 420px; line-height: 1.6; }
+.bar-prog { width: 220px; height: 6px; border-radius: 6px; background: rgba(255,255,255,.2); overflow: hidden; }
+.bar-prog i { display: block; height: 100%; width: 0; background: var(--saffron); transition: width .2s; }
+#count { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: rgba(28,11,51,.92); padding: 6px 16px; border-radius: 999px; font-size: .85rem; z-index: 10; display: none; }
+#toast { position: fixed; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: #fff; color: #1c0b33; padding: 10px 18px; border-radius: 12px; font-weight: 600; font-size: .9rem; z-index: 20; display: none; max-width: 90%; text-align: center; }
+@media (max-width: 420px) { .btn .t { display: none; } }
+body.night .pg canvas { filter: invert(.9) hue-rotate(180deg); }
+body.night .pg { background: #1a1a1a; }
+body.night .pg::after { opacity: .06; mix-blend-mode: screen; }
+</style>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+<div class="bar">
+    <button class="btn" id="back" aria-label="वापस जाएँ">&#8592;</button>
+    <h1 id="title">PDF<small id="sub"></small></h1>
+    <button class="btn" id="zout" aria-label="छोटा करें">&minus;</button>
+    <button class="btn" id="zin" aria-label="बड़ा करें">+</button>
+    <button class="btn" id="night" aria-label="रात का मोड" aria-pressed="false"><span aria-hidden="true">&#127769;</span></button>
+    <button class="btn" id="off" aria-label="ऑफ़लाइन सेव"><span aria-hidden="true">&#11015;</span><span class="t" id="offT">ऑफ़लाइन</span></button>
+    <a class="btn" id="dl" aria-label="डाउनलोड करें" download><span aria-hidden="true">&#128190;</span><span class="t">डाउनलोड</span></a>
+</div>
+<div id="pages"></div>
+<div id="state"><p id="stateMsg">खुल रहा है…</p><div class="bar-prog" id="prog"><i></i></div></div>
+<div id="count"></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function () {
+    var WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    var q = new URLSearchParams(location.search);
+    var f = q.get('f') || '', t = q.get('t') || '', name = q.get('n') || '';
+    var $ = function (id) { return document.getElementById(id); };
+    var stateEl = $('state'), msg = $('stateMsg'), prog = $('prog').firstElementChild;
+    var CACHE = 'sz-offline-pdf', KEY = '/offline-pdf/' + f;
+    var pdf = null, pdfBlob = null, zoom = 1, rendered = {}, observer = null;
+    // आख़िरी पढ़ा पेज याद रखना: दोबारा खोलने पर वहीं से आगे
+    var PGKEY = 'sz-pg:' + f, curPg = 1, resumePg = 0, resumeToast = false, saveH = 0;
+    try { resumePg = parseInt(localStorage.getItem(PGKEY), 10) || 0; resumeToast = resumePg > 1; } catch (e) {}
+    function savePg() {
+        clearTimeout(saveH);
+        saveH = setTimeout(function () {
+            try {
+                localStorage.setItem(PGKEY, String(curPg));
+                // होम पेज की "आगे पढ़ें" पट्टी के लिए
+                if (pdf) localStorage.setItem('sz-last', JSON.stringify({ q: location.search, name: name, pg: curPg, total: pdf.numPages, at: Date.now() }));
+            } catch (e) {}
+        }, 600);
+    }
+
+    function fail(text) { stateEl.className = 'err'; $('prog').style.display = 'none'; msg.textContent = text; }
+    if (!/^[A-Za-z0-9._-]+$/.test(f)) { fail('गलत फ़ाइल लिंक।'); return; }
+    if (name) { document.title = name + ' - Study Zone'; $('title').firstChild.nodeValue = name; }
+
+    var fileQ = t ? '?t=' + encodeURIComponent(t) : '';
+    var fileUrl = '/files/' + encodeURIComponent(f) + fileQ;
+    $('dl').href = '/files/' + encodeURIComponent(f) + (t ? '?t=' + encodeURIComponent(t) + '&dl=1' : '?dl=1');
+    // वापस: history.length में आगे वाले पेज भी गिने जाते हैं, इसलिए पीछे जाने की कोशिश करें और न हो सके तो होम खोलें
+    $('back').onclick = function () {
+        var left = false;
+        window.addEventListener('pagehide', function () { left = true; }, { once: true });
+        if (history.length > 1) history.back();
+        setTimeout(function () { if (!left) location.href = '/'; }, 400);
+    };
+
+    function toast(s) { var e = $('toast'); e.textContent = s; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { e.style.display = 'none'; }, 2600); }
+
+    // ---- ऑफ़लाइन सूची (localStorage) ----
+    function offList() { try { return JSON.parse(localStorage.getItem('sz-offline')) || []; } catch (e) { return []; } }
+    function setOff(on) {
+        try {
+            var a = offList().filter(function (x) { return x !== f; });
+            if (on) a.push(f);
+            localStorage.setItem('sz-offline', JSON.stringify(a));
+        } catch (e) {}
+        $('off').classList.toggle('on', on);
+        $('offT').textContent = on ? 'ऑफ़लाइन ✓' : 'ऑफ़लाइन';
+    }
+    setOff(offList().indexOf(f) > -1);
+
+    $('off').onclick = function () {
+        if (!('caches' in window)) { toast('इस ब्राउज़र में ऑफ़लाइन सेव नहीं चलता।'); return; }
+        if (offList().indexOf(f) > -1) {
+            caches.open(CACHE).then(function (c) { return c.delete(KEY); }).then(function () { setOff(false); toast('ऑफ़लाइन कॉपी हटा दी।'); });
+            return;
+        }
+        if (!pdfBlob) { toast('पहले फ़ाइल पूरी खुलने दें।'); return; }
+        caches.open(CACHE).then(function (c) { return c.put(KEY, new Response(pdfBlob, { headers: { 'Content-Type': 'application/pdf' } })); })
+            .then(function () { setOff(true); toast('सेव हो गया। अब बिना नेट के भी खुलेगा।'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); })
+            .catch(function () { toast('सेव नहीं हो पाया (जगह कम हो सकती है)।'); });
+    };
+
+    // ---- फ़ाइल लाना: पहले नेट, न चले तो ऑफ़लाइन कॉपी ----
+    function fromCache() {
+        if (!('caches' in window)) return Promise.resolve(null);
+        return caches.open(CACHE).then(function (c) { return c.match(KEY); }).then(function (r) { return r ? r.blob() : null; }).catch(function () { return null; });
+    }
+    function fromNet() {
+        return fetch(fileUrl).then(function (r) {
+            if (!r.ok) return r.text().then(function (tx) { var e = new Error(tx || 'error'); e.http = r.status; throw e; });
+            var total = +r.headers.get('Content-Length') || +q.get('s') || 0;  // सर्वर साइज़ न भेजे तो लिंक में दिया साइज़ (सिर्फ़ प्रोग्रेस दिखाने के लिए)
+            if (!r.body || !total || !r.body.getReader) return r.blob();
+            var rd = r.body.getReader(), got = 0, chunks = [];
+            return (function pump() {
+                return rd.read().then(function (x) {
+                    if (x.done) return new Blob(chunks, { type: 'application/pdf' });
+                    chunks.push(x.value); got += x.value.length;
+                    prog.style.width = Math.min(100, Math.round(got / total * 100)) + '%';
+                    msg.textContent = 'खुल रहा है… ' + Math.min(100, Math.round(got / total * 100)) + '%';
+                    return pump();
+                });
+            })();
+        });
+    }
+    function load() {
+        var saved = offList().indexOf(f) > -1;
+        return fromNet().then(function (b) {
+            if (saved && 'caches' in window) caches.open(CACHE).then(function (c) { return c.put(KEY, new Response(b, { headers: { 'Content-Type': 'application/pdf' } })); }).catch(function () {});
+            return b;
+        }).catch(function (e) {
+            if (e && e.http) throw e; // पेड/गलत टोकन आदि: असली संदेश दिखाएँ
+            return fromCache().then(function (b) { if (b) { toast('ऑफ़लाइन कॉपी से खुल रहा है'); return b; } throw e; });
+        });
+    }
+
+    // ---- PDF.js ----
+    function setupWorker() {
+        return fetch(WORKER).then(function (r) { if (!r.ok) throw new Error('worker'); return r.text(); })
+            .then(function (code) { pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); });
+    }
+    function pageWidth() { return Math.min(window.innerWidth, 1000) * zoom; }
+
+    function renderPage(holder, n) {
+        if (rendered[n] === pageWidth()) return;
+        rendered[n] = pageWidth();
+        pdf.getPage(n).then(function (page) {
+            var v1 = page.getViewport({ scale: 1 });
+            var cssW = pageWidth(), scale = cssW / v1.width, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            var vp = page.getViewport({ scale: scale * dpr });
+            var cv = document.createElement('canvas');
+            cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+            holder.style.width = cssW + 'px'; holder.style.height = (cssW * v1.height / v1.width) + 'px';
+            return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
+                holder.textContent = ''; holder.appendChild(cv);
+            });
+        }).catch(function () { rendered[n] = 0; });
+    }
+    function build() {
+        var box = $('pages'); box.textContent = ''; rendered = {};
+        if (observer) observer.disconnect();
+        observer = new IntersectionObserver(function (ents) {
+            ents.forEach(function (e) { if (e.isIntersecting) renderPage(e.target, +e.target.dataset.n); });
+        }, { rootMargin: '800px 0px', threshold: 0.01 });
+        pdf.getPage(1).then(function (p1) {
+            var v = p1.getViewport({ scale: 1 }), w = pageWidth(), h = w * v.height / v.width;
+            for (var n = 1; n <= pdf.numPages; n++) {
+                var d = document.createElement('div'); d.className = 'pg'; d.dataset.n = n;
+                d.style.width = w + 'px'; d.style.height = h + 'px';
+                box.appendChild(d); observer.observe(d);
+            }
+            if (resumePg > 1 && resumePg <= pdf.numPages) {
+                var el = box.children[resumePg - 1];
+                if (el) window.scrollTo(0, el.offsetTop - 64);
+                if (resumeToast) { toast('पेज ' + resumePg + ' से आगे खुला (पिछली बार यहीं तक पढ़ा था)'); resumeToast = false; }
+            }
+            resumePg = 0;
+        });
+    }
+    // असली "अभी का पेज": स्क्रीन के ऊपरी हिस्से (35%) पर जो पेज है। (IntersectionObserver ऊपर के अनदेखे पेज भी गिन लेता था, जिससे सेव किया पेज हर बार पीछे खिसकता)
+    function computeCur() {
+        var pgs = $('pages').children, y = window.innerHeight * 0.35;
+        for (var i = 0; i < pgs.length; i++) { if (pgs[i].getBoundingClientRect().bottom > y) return i + 1; }
+        return pgs.length || 1;
+    }
+    var scrollT = 0;
+    window.addEventListener('scroll', function () {
+        if (scrollT) return;
+        scrollT = requestAnimationFrame(function () {
+            scrollT = 0; if (!pdf) return;
+            curPg = computeCur(); savePg();
+            $('count').style.display = 'block'; $('count').textContent = curPg + ' / ' + pdf.numPages;
+        });
+    }, { passive: true });
+    var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (pdf) { resumePg = curPg; build(); } }, 250); });
+    $('zin').onclick = function () { zoom = Math.min(2.5, zoom + .25); if (pdf) { resumePg = curPg; build(); } };
+    $('zout').onclick = function () { zoom = Math.max(.6, zoom - .25); if (pdf) { resumePg = curPg; build(); } };
+
+    if (typeof pdfjsLib === 'undefined') {
+        // PDF.js न लोड हो तो (नेट नहीं और पहली बार) सीधे ब्राउज़र के खुलने वाले तरीके पर
+        load().then(function (b) { location.replace(URL.createObjectURL(b)); }).catch(function () { fail('रीडर लोड नहीं हो पाया। नेट चलाकर एक बार दोबारा खोलिए।'); });
+        return;
+    }
+    Promise.all([load(), setupWorker()]).then(function (r) {
+        pdfBlob = r[0];
+        return pdfBlob.arrayBuffer();
+    }).then(function (buf) {
+        return pdfjsLib.getDocument({ data: buf }).promise;
+    }).then(function (doc) {
+        pdf = doc; stateEl.style.display = 'none';
+        $('sub').textContent = doc.numPages + ' पेज';
+        build();
+    }).catch(function (e) {
+        var m = (e && e.http) ? (e.message || 'यह फ़ाइल नहीं खुल सकी।') : 'फ़ाइल नहीं खुल पाई। नेट जाँचिए; या ऑफ़लाइन सेव की हुई फ़ाइल हो तभी बिना नेट खुलेगी।';
+        fail(m);
+    });
+})();
+</script>
+<script>
+// रात का मोड: PDF के पन्ने गहरे रंग में (सिर्फ़ दिखने में; फ़ाइल वही रहती है) और पसंद फ़ोन में याद रहती है
+(function () {
+    var b = document.getElementById('night'); if (!b) return;
+    function set(on) { document.body.classList.toggle('night', on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); try { localStorage.setItem('sz-night', on ? '1' : '0'); } catch (e) {} }
+    var on = false; try { on = localStorage.getItem('sz-night') === '1'; } catch (e) {}
+    if (on) set(true);
+    b.addEventListener('click', function () { set(!document.body.classList.contains('night')); });
+})();
+</script>
+</body>
+</html>

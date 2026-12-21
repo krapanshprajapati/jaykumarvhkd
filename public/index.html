@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Study Zone - MP State Exams Notes</title>
+    <meta name="description" content="MP Teacher वर्ग 1, 2, 3, MP Police और MP Patwari परीक्षाओं के कम्प्लीट नोट्स, सिलेबस और टेस्ट सीरीज़ - एक ही जगह, फ्री डाउनलोड।">
+    <meta name="theme-color" content="#1c0b33">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="hi_IN">
+    <meta property="og:site_name" content="Study Zone">
+    <meta property="og:title" content="Study Zone - MP State Exams Notes">
+    <meta property="og:description" content="MP Teacher, MP Police, MP Patwari के कम्प्लीट नोट्स, सिलेबस और टेस्ट सीरीज़।">
+    <meta property="og:url" content="https://studyzone-mp.netlify.app/">
+    <meta property="og:image" content="https://studyzone-mp.netlify.app/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://studyzone-mp.netlify.app/og.png">
+    <link rel="canonical" href="https://studyzone-mp.netlify.app/">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Study Zone","url":"https://studyzone-mp.netlify.app/","inLanguage":"hi","description":"MP Teacher, MP Police और MP Patwari परीक्षाओं के नोट्स, सिलेबस और टेस्ट सीरीज़"}</script>
+    <script>try { if (localStorage.getItem('sz-dark') === '1') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Hind:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+</head>
+<body>
+    <noscript><p style="padding:14px;text-align:center;background:#fff3cd;color:#664d03;">इस वेबसाइट को चलाने के लिए JavaScript ऑन करें।</p></noscript>
+    <header>
+        <button class="sz-acct" id="acctBtn" onclick="szAcctClick()" aria-label="लॉगिन / मेरा खाता"><i class="fas fa-user"></i> लॉगिन</button>
+        <button class="sz-theme" id="themeBtn" onclick="toggleDark()" title="डार्क / लाइट मोड" aria-label="डार्क मोड"><i class="fas fa-moon"></i></button>
+        <h1>Study <span>Zone</span></h1>
+        <p class="hero-sub">आपकी सरकारी नौकरी की तैयारी को दें <b>सही दिशा</b> — नोट्स, टेस्ट सीरीज़, PYQ और स्टडी मटेरियल एक ही जगह।</p>
+        <p class="byline">BY KRAPANSH PRAJAPATI</p>
+        <div class="sz-hero-actions">
+            <a class="sz-hero-primary" href="/online-exam.html"><i class="fas fa-clipboard-check"></i> ऑनलाइन परीक्षा</a>
+        </div>
+</header>
+
+    <div class="search-container" role="search" aria-label="स्टडी सामग्री खोजें">
+        <div class="search-bar">
+            <input type="search" id="searchInput" placeholder="Search: MP Police, Patwari, Teacher..." aria-label="परीक्षा या नोट्स खोजें" autocomplete="off" enterkeyhint="search">
+            <button id="searchButton" aria-label="खोजें"><i class="fas fa-search"></i></button>
+        </div>
+    </div>
+    <div class="sz-popular-searches" aria-label="लोकप्रिय खोज">
+        <span>लोकप्रिय:</span>
+        <button type="button" onclick="document.getElementById('searchInput').value='MP Police';document.getElementById('searchButton').click()">MP Police</button>
+        <button type="button" onclick="document.getElementById('searchInput').value='MP शिक्षक';document.getElementById('searchButton').click()">MP शिक्षक</button>
+        <button type="button" onclick="document.getElementById('searchInput').value='पटवारी';document.getElementById('searchButton').click()">पटवारी</button>
+    </div>
+
+    <!-- Search Results Section -->
+    <div id="searchResults" class="search-results hidden">
+        <h3>Search Results</h3>
+        <div class="folders" id="searchResultsContainer"></div>
+    </div>
+
+
+    <div class="container">
+
+        <section id="resume"></section>
+
+        <!-- MP STATE EXAMS SECTION -->
+        <div id="courseBanners" style="display:grid;gap:12px;padding:0 12px;margin-top:14px"></div>
+<section id="mp-exams">
+            <div class="folders" id="folders-mp-exams" aria-live="polite"><div class="folder sz-skel"></div><div class="folder sz-skel"></div><div class="folder sz-skel"></div><div class="folder sz-skel"></div></div>
+        </section>
+
+        <!-- RECENTLY ADDED -->
+<section id="recent"></section>
+
+        <!-- जल्दी-खोज -->
+        <section id="syllabus" class="sz-quick">
+            <button type="button" onclick="openSyllabus()"><i class="fas fa-list-check"></i><span>सिलेबस</span></button>
+            <button type="button" onclick="openPyq()"><i class="fas fa-clock-rotate-left"></i><span>PYQ</span></button>
+            <button type="button" class="q-desk" onclick="openQuiz()"><i class="fas fa-bolt"></i><span>आज का क्विज़</span></button>
+        </section>
+
+        <!-- भरोसा + चैनल -->
+        <section id="trust" class="sz-trust sz-trust-slim">
+            <div class="sz-trust-box">
+                <div class="sz-trust-btns">
+                    <a href="https://www.youtube.com/@MP_Study_Zone" target="_blank" rel="noopener"><i class="fab fa-youtube"></i> YouTube</a>
+                    <a href="https://t.me/mp_study_zone" target="_blank" rel="noopener"><i class="fab fa-telegram"></i> Telegram</a>
+                    <a href="https://instagram.com/mp_study_zone" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Instagram</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="sz-foot">
+        <div class="sz-foot-row"><b>Study Zone</b><span>BY KRAPANSH PRAJAPATI · Katni, Madhya Pradesh</span></div>
+        <div class="sz-foot-links">
+            <a href="https://wa.me/917869952173" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> +91 7869952173</a>
+            <a href="mailto:kripanshofficial@gmail.com"><i class="fas fa-envelope"></i> kripanshofficial@gmail.com</a>
+            <a href="/faq"><i class="fas fa-circle-question"></i> अक्सर पूछे सवाल</a>
+            <a href="#" id="szInstallBtn" style="display:none" onclick="return szInstall()"><i class="fas fa-download"></i> ऐप इंस्टॉल करें</a>
+        </div>
+        <div class="footer-bottom"><p>© 2026 Study Zone</p></div>
+    </footer>
+
+    <script src="main.js" defer></script>
+    <script src="quiz.js" defer></script>
+    <script src="account.js" defer></script>
+    <script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });</script>
+    <div class="sz-nav" role="navigation" aria-label="मुख्य मेन्यू">
+        <button type="button" class="on" onclick="szNav('home',this)"><i class="fas fa-house"></i>होम</button>
+        <button type="button" onclick="szNav('video',this)"><i class="fab fa-youtube"></i>वीडियो</button>
+        <button type="button" onclick="szNav('quiz',this)"><i class="fas fa-circle-question"></i>क्विज़</button>
+        <button type="button" onclick="szNav('pyq',this)"><i class="fas fa-clock-rotate-left"></i>PYQ</button>
+        <button type="button" onclick="szNav('acct',this)"><i class="fas fa-user"></i>मेरा खाता</button>
+    </div>
+</body>
+</html>

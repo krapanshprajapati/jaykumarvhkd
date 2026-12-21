@@ -1,0 +1,46 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ऑनलाइन परीक्षा | Study Zone</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#172033;font:16px system-ui,'Noto Sans Devanagari',sans-serif}header{background:linear-gradient(120deg,#182848,#4b6cb7);color:#fff;padding:18px;text-align:center}main{max-width:900px;margin:20px auto;padding:0 14px}.card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 5px 20px #15264a12}button{border:0;border-radius:10px;padding:11px 16px;background:#3157a4;color:white;font-weight:700;cursor:pointer}.muted{color:#697386;font-size:.9rem}.question{padding:16px 0;border-bottom:1px solid #e8ebf1}.opt{display:flex;gap:10px;padding:9px;border:1px solid #e1e5ec;border-radius:9px;margin:7px 0}.opt input{width:auto}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.timer{font-weight:800;color:#b42318;font-size:1.2rem}
+</style>
+<style>
+:root{--exam-ink:#241344;--exam-brand:#5b35b5;--exam-accent:#d92f83;--exam-line:#e8e1f1}
+body{background:linear-gradient(145deg,#f8f6fc,#f0edf8);font-family:'Hind','Noto Sans Devanagari',system-ui,sans-serif}
+header{background:radial-gradient(circle at 90% 0%,rgba(217,47,131,.35),transparent 32%),linear-gradient(125deg,#1b1036,#39236d);padding:28px 16px 34px;box-shadow:0 12px 30px rgba(36,19,68,.16)}
+header h2{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 3px}
+main{max-width:940px;margin:26px auto;padding:0 16px}
+.card{border:1px solid #e9e2f2;border-radius:20px;padding:clamp(16px,3vw,26px);box-shadow:0 12px 34px rgba(36,19,68,.07)}
+.card h3{color:var(--exam-ink);font-size:1.35rem}
+.question{padding:18px 0;border-bottom:1px solid var(--exam-line)}
+.question:last-child{border-bottom:0}
+.opt{cursor:pointer;transition:.15s ease;background:#fff}
+.opt:hover{border-color:#b7a5e2;background:#faf8ff}
+.opt:has(input:checked){border-color:var(--exam-brand);background:#f4efff;box-shadow:inset 0 0 0 1px var(--exam-brand)}
+button{background:linear-gradient(120deg,#5b35b5,#7d45c5);box-shadow:0 6px 15px rgba(91,53,181,.18);transition:transform .15s ease,box-shadow .15s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(91,53,181,.23)}
+.timer{padding:8px 13px;background:#fff0f1;border:1px solid #ffd4d9;border-radius:12px;font-variant-numeric:tabular-nums}
+#loginHelp{line-height:1.7}
+#loginHelp a{color:var(--exam-brand);font-weight:700}
+@media(max-width:600px){main{margin:16px auto;padding:0 11px}.card{border-radius:16px}.question{padding:14px 0}.opt{padding:11px}.top{align-items:flex-start}}
+</style>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="description" content="Study Zone की ऑनलाइन परीक्षा: समय-सीमा के साथ MP परीक्षाओं का अभ्यास और तुरंत रिज़ल्ट।">
+<meta property="og:title" content="ऑनलाइन परीक्षा - Study Zone">
+<meta property="og:description" content="Study Zone की ऑनलाइन परीक्षा: समय-सीमा के साथ MP परीक्षाओं का अभ्यास और तुरंत रिज़ल्ट।">
+<meta property="og:image" content="https://studyzone-mp.netlify.app/og.png">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d63384">
+</head><body><header><h2><img src="/logo.png" alt="Study Zone लोगो" width="36" height="36" style="width:36px;height:36px;border-radius:12px;object-fit:cover;vertical-align:middle;margin-right:8px">Study Zone – Online Exam</h2><div>विद्यार्थी परीक्षा पोर्टल</div></header><main><div id="loginHelp" class="card" style="display:none">परीक्षा देने के लिए पहले Study Zone वेबसाइट पर विद्यार्थी खाते में लॉगिन करें। फिर इस पेज को दोबारा खोलें। <p><a href="/">Study Zone होमपेज पर जाएँ</a></p></div><div id="app"></div></main><script>
+const token=localStorage.getItem('sz-stoken')||'';const app=document.getElementById('app');let active=null,answers={},clock=null,remain=0;
+async function call(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Student-Token':token},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'कुछ गड़बड़ हुई');return d}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function init(){if(!token){document.getElementById('loginHelp').style.display='block';return}try{const d=await call('/api/student/exams');app.innerHTML='<div class="card"><h3>उपलब्ध परीक्षाएँ</h3>'+(d.exams.length?d.exams.map(e=>`<div class="question"><b>${esc(e.title)}</b><p class="muted">${esc(e.subject)} · ${e.total} प्रश्न · ${e.duration} मिनट · सही ${e.marks} अंक · गलत ${e.negative} अंक कटेंगे</p><p>${esc(e.description)}</p><button onclick="startExam('${e.id}')">परीक्षा शुरू करें</button></div>`).join(''):'<p>अभी कोई प्रकाशित परीक्षा उपलब्ध नहीं है।</p>')+'</div>'}catch(e){app.innerHTML='<div class="card">'+esc(e.message)+'</div>'}}
+async function startExam(id){if(!confirm('परीक्षा शुरू करें? समय शुरू होने के बाद चलता रहेगा।'))return;try{active=await call('/api/student/exam/start',{examId:id});answers={};try{const sv=JSON.parse(localStorage.getItem('sz-exam-'+active.attemptId)||'null');if(sv&&typeof sv==='object')answers=sv}catch(_){}renderExam();startClock(active.duration*60)}catch(e){alert(e.message)}}
+function renderExam(){app.innerHTML=`<div class="card"><div class="top"><div><h3>${esc(active.title)}</h3><span class="muted">${active.questions.length} प्रश्न</span></div><div class="timer" id="timer"></div></div><div id="questions"></div><button onclick="submitExam(false)">परीक्षा जमा करें</button></div>`;document.getElementById('questions').innerHTML=active.questions.map((q,i)=>`<div class="question"><b>प्रश्न ${i+1}. ${esc(q.questionHi||q.questionEn)}</b>${q.questionEn?`<p class="muted">${esc(q.questionEn)}</p>`:''}${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" ${answers[q.id]===j?'checked':''} onchange="answers['${q.id}']=${j};saveAns()"><span>${'ABCD'[j]}. ${esc(o)}</span></label>`).join('')}</div>`).join('')}
+function saveAns(){try{if(active)localStorage.setItem('sz-exam-'+active.attemptId,JSON.stringify(answers))}catch(_){}}
+window.addEventListener('beforeunload',ev=>{if(active){ev.preventDefault();ev.returnValue=''}});
+function startClock(sec){remain=sec;tick();clock=setInterval(()=>{remain--;tick();if(remain<=0)submitExam(true)},1000)}function tick(){const el=document.getElementById('timer');if(el)el.textContent=`समय शेष: ${Math.floor(remain/60)}:${String(remain%60).padStart(2,'0')}`}
+function reviewHtml(rv){if(!rv||!rv.length)return'';const L='ABCDEF';return '<h3 style="margin-top:20px">उत्तर और व्याख्या</h3>'+rv.map((q,i)=>{const st=q.chosen<0?'⏭ छोड़ा':q.chosen===q.answer?'✅ सही':'❌ गलत';return '<div class="question"><b>'+(i+1)+'. '+esc(q.questionHi||q.questionEn)+'</b><div class="muted">'+st+'</div>'+q.options.map((o,j)=>'<div style="padding:7px 10px;margin:4px 0;border-radius:8px;border:1px solid #e8e1f1;background:'+(j===q.answer?'#e7f8ec':j===q.chosen?'#fdeaea':'#fff')+'">'+L[j]+'. '+esc(o)+(j===q.answer?' ✔':j===q.chosen?' (आपका उत्तर)':'')+'</div>').join('')+((q.explanationHi||q.explanationEn)?'<p class="muted">💡 '+esc(q.explanationHi||q.explanationEn)+'</p>':'')+'</div>'}).join('')}
+async function submitExam(auto){if(!active)return;if(!auto&&!confirm('क्या आप परीक्षा जमा करना चाहते हैं?'))return;clearInterval(clock);try{const d=await call('/api/student/exam/submit',{attemptId:active.attemptId,answers});const r=d.result;app.innerHTML=`<div class="card"><h2>परीक्षा पूरी हुई</h2><h1>${r.marks} / ${r.max}</h1><p>सही: ${r.correct} · गलत: ${r.wrong} · छोड़े: ${r.skipped}</p><p class="muted">रिज़ल्ट विद्यार्थी खाते में सेव हो गया है।</p><button onclick="active=null;init()">परीक्षा सूची पर लौटें</button>${reviewHtml(d.review)}</div>`;try{localStorage.removeItem('sz-exam-'+active.attemptId)}catch(_){}active=null}catch(e){alert(e.message)}}
+init();
+</script></body></html>

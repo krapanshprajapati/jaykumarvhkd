@@ -1,0 +1,734 @@
+/* =====================================================
+   Study Zone — नया डिज़ाइन (v3.6)
+   main.css के बाद लोड होता है; पुराने फ़ीचर वैसे ही चलते हैं।
+   रंग: गहरा बैंगनी (स्याही) + गुलाबी (ब्रांड) + केसरिया (ध्यान खींचने वाला)
+   थीम: नोटबुक — हीरो पर लाइनदार कॉपी का पन्ना और लाल हाशिया
+   ===================================================== */
+
+:root {
+    --primary: #c4206b;
+    --secondary: #8a2fc9;
+    --accent: #4b1fa8;
+    --ink: #1c0b33;
+    --ink-2: #2e1458;
+    --paper: #fbf7fc;
+    --card: #ffffff;
+    --line: #eadcf0;
+    --saffron: #ffb703;
+    --saffron-ink: #5a3a00;
+    --dark: #24123f;
+    --text: #2b2236;
+    --text-light: #6d6479;
+    --radius: 18px;
+    --shadow: 0 1px 2px rgba(28,11,51,.06), 0 8px 24px rgba(28,11,51,.07);
+    --f-head: 'Baloo 2', 'Noto Sans Devanagari', 'Segoe UI', sans-serif;
+    --f-body: 'Hind', 'Noto Sans Devanagari', 'Segoe UI', sans-serif;
+}
+html.dark {
+    --primary: #f0529a;
+    --secondary: #b77cf0;
+    --paper: #130c20;
+    --card: #1e1530;
+    --line: #35264f;
+    --text: #ece6f5;
+    --text-light: #a99cbd;
+    --dark: #f4eefb;
+    --saffron-ink: #ffe29a;
+}
+
+* { font-family: var(--f-body); }
+h1, h2, h3, h4, .sz-buy-price, .syl-text h3, .hero-chips button { font-family: var(--f-head); }
+body, html.dark body {
+    background: var(--paper) !important;
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+/* ---------- हीरो: नोटबुक का पन्ना ---------- */
+header {
+    background-color: var(--ink) !important;
+    background-image:
+        linear-gradient(90deg, transparent 46px, rgba(255,92,92,.55) 46px, rgba(255,92,92,.55) 48px, transparent 48px),
+        repeating-linear-gradient(180deg, transparent 0 35px, rgba(255,255,255,.07) 35px 36px),
+        radial-gradient(900px 380px at 85% -10%, rgba(196,32,107,.55), transparent 70%),
+        radial-gradient(700px 320px at 0% 110%, rgba(138,47,201,.45), transparent 70%) !important;
+    padding: 56px 20px 44px 64px !important;
+    text-align: left !important;
+    border-radius: 0 0 32px 32px;
+}
+header::before { display: none !important; }
+header { padding-left: max(64px, calc((100% - 960px) / 2 + 20px)) !important; padding-right: 20px !important; }
+header > * { position: relative; z-index: 1; max-width: 760px; margin-left: 0 !important; margin-right: auto !important; }
+header h1 {
+    font-size: clamp(2.6rem, 8vw, 4.6rem) !important;
+    line-height: 1.05 !important;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    margin: 18px 0 8px !important;
+    text-shadow: none !important;
+}
+header .hero-sub {
+    font-size: clamp(1.1rem, 3.4vw, 1.5rem) !important;
+    line-height: 1.5;
+    font-weight: 500;
+    color: #f1e6ff;
+    max-width: 640px !important;
+    margin: 0 !important;
+}
+header .hero-sub b { color: var(--saffron); font-weight: 600; }
+header .byline { margin: 10px 0 0 !important; font-size: .85rem !important; opacity: .7; letter-spacing: .02em; }
+.header-badge {
+    display: flex !important; flex-wrap: wrap; gap: 6px 18px;
+    background: none !important; padding: 0 !important; margin: 22px 0 0 !important;
+    border-radius: 0 !important; font-size: .95rem !important; color: #e6d6fa;
+    backdrop-filter: none !important;
+}
+.header-badge i { color: var(--saffron); margin-right: 4px; }
+
+.hero-chips { justify-content: flex-start !important; gap: 10px !important; margin-top: 24px !important; }
+.hero-chips button {
+    background: #fff !important; color: var(--ink) !important;
+    border-radius: 14px !important; padding: 12px 18px !important;
+    font-size: 1.05rem !important; font-weight: 700 !important;
+    box-shadow: 0 3px 0 var(--saffron), 0 10px 24px rgba(0,0,0,.28) !important;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.hero-chips button i { color: var(--primary); }
+.hero-chips button:hover { transform: translateY(-2px); }
+.hero-chips button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--saffron), 0 4px 10px rgba(0,0,0,.28) !important; }
+@media (prefers-reduced-motion: no-preference) {
+    .hero-chips button { animation: sz-rise .5s cubic-bezier(.2,.8,.2,1) both; }
+    .hero-chips button:nth-child(2) { animation-delay: .08s; }
+    .hero-chips button:nth-child(3) { animation-delay: .16s; }
+    @keyframes sz-rise { from { opacity: 0; transform: translateY(14px); } }
+}
+
+.sz-acct, .sz-theme {
+    background: rgba(255,255,255,.12) !important; color: #fff !important;
+    border: 1px solid rgba(255,255,255,.35) !important; border-radius: 999px !important;
+    backdrop-filter: blur(6px); z-index: 5;
+}
+.sz-acct { top: 12px !important; font-weight: 600; font-family: var(--f-body); }
+.sz-theme { top: 12px !important; }
+
+/* ---------- खोज ---------- */
+.search-container {
+    background: color-mix(in srgb, var(--paper) 88%, transparent) !important;
+    padding: 12px 16px !important; max-width: 760px;
+}
+.search-bar {
+    background: var(--card) !important; border: 1.5px solid var(--line);
+    border-radius: 999px !important; box-shadow: var(--shadow) !important; overflow: hidden;
+}
+.search-bar input { font-size: 1.02rem !important; padding: 13px 20px !important; background: transparent; color: var(--text); }
+.search-bar button { background: var(--ink) !important; color: #fff !important; border-radius: 999px !important; margin: 4px; padding: 0 20px !important; }
+.search-bar button:hover { background: var(--primary) !important; }
+html.dark .search-bar button { background: var(--primary) !important; }
+
+/* ---------- परीक्षा कार्ड ---------- */
+.container { max-width: 1120px; }
+.section-title { text-align: left !important; margin: 28px 0 14px; }
+.section-title h2 {
+    background: none !important; color: var(--dark) !important; box-shadow: none !important;
+    padding: 0 !important; font-size: 1.7rem; display: inline-flex; gap: 10px; align-items: center;
+}
+.section-title h2 i { color: var(--primary); }
+.section-title::after { display: none !important; }
+.exam-category {
+    background: none !important; border: 0 !important; box-shadow: none !important;
+    border-left: 4px solid var(--saffron) !important; border-radius: 0 !important;
+    padding: 2px 0 2px 14px !important; margin: 0 0 18px !important; text-align: left !important; color: var(--text) !important;
+}
+.exam-category h3 { color: var(--dark) !important; font-size: 1.1rem !important; margin: 0 !important; }
+.exam-category p { color: var(--text-light) !important; font-size: .92rem !important; margin: 0 !important; }
+
+.folders { gap: 18px !important; }
+.folder {
+    background: var(--card) !important;
+    border: 1.5px solid var(--line) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow) !important;
+    padding: 20px !important;
+    text-align: left !important;
+    display: flex; flex-direction: column; align-items: flex-start;
+}
+.folder::before { display: none !important; }
+@media (hover: hover) { .folder:hover { transform: translateY(-3px) !important; border-color: var(--primary) !important; box-shadow: 0 12px 30px rgba(196,32,107,.16) !important; } }
+.folder-icon {
+    width: 54px; height: 54px; flex: none; display: grid !important; place-items: center;
+    margin: 0 0 14px !important; font-size: 1.5rem !important;
+    color: #fff !important; background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 16px; box-shadow: 0 6px 14px rgba(138,47,201,.3);
+}
+.folder h3 { font-family: var(--f-head); font-size: 1.3rem !important; line-height: 1.3; margin: 0 0 6px !important; color: var(--dark) !important; }
+.folder p { min-height: 0 !important; font-size: .95rem !important; line-height: 1.55; margin: 0 0 12px !important; }
+.exam-badge {
+    background: color-mix(in srgb, var(--secondary) 12%, transparent) !important; color: var(--accent) !important;
+    border-radius: 6px !important; font-size: .75rem !important; font-weight: 600; padding: 2px 9px !important; margin: 0 0 8px;
+    position: static !important; display: inline-block;
+}
+html.dark .exam-badge { color: var(--secondary) !important; }
+.exam-tags { justify-content: flex-start !important; margin: 0 0 14px !important; }
+.exam-tags span {
+    background: transparent !important; border: 1px dashed var(--line) !important;
+    color: var(--text-light) !important; border-radius: 8px !important; font-size: .78rem !important; padding: 2px 9px !important;
+}
+.sz-price { background: var(--saffron) !important; color: #3b2600 !important; border-radius: 8px !important; font-family: var(--f-head); font-weight: 700; font-size: .95rem !important; padding: 1px 10px !important; margin: 0 0 10px !important; }
+.sz-price.sz-owned { background: #dff5e6 !important; color: #14532d !important; }
+html.dark .sz-price.sz-owned { background: #123524 !important; color: #86efac !important; }
+.folder button {
+    margin-top: auto; background: var(--ink) !important; color: #fff !important;
+    border-radius: 12px !important; font-family: var(--f-head); font-size: 1.02rem !important; font-weight: 600; padding: 11px 16px !important;
+}
+.folder button:hover { background: var(--primary) !important; box-shadow: none !important; transform: none !important; }
+html.dark .folder button { background: var(--primary) !important; }
+.test-card { background: var(--card) !important; border-style: dashed !important; border-color: var(--saffron) !important; }
+html.dark .test-card { background: var(--card) !important; }
+.sz-new { background: var(--saffron) !important; color: #3b2600 !important; }
+
+/* ---------- सिलेबस / वीडियो / PYQ ---------- */
+#syllabus { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 26px 0 !important; padding: 0 !important; }
+.syl-card {
+    background: var(--card) !important; color: var(--text) !important;
+    border: 1.5px solid var(--line); border-radius: var(--radius) !important;
+    padding: 14px 16px !important; margin: 0 !important; gap: 14px !important; box-shadow: var(--shadow) !important;
+    transition: border-color .2s;
+}
+.syl-card:hover { border-color: var(--primary); }
+.syl-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); font-size: 1.3rem !important; flex: none; }
+.syl-text h3 { font-size: 1.1rem !important; color: var(--dark); }
+.syl-text p { font-size: .85rem !important; color: var(--text-light); opacity: 1 !important; }
+.syl-btn { background: var(--ink) !important; color: #fff !important; border-radius: 10px !important; font-size: .85rem !important; padding: 7px 14px !important; }
+html.dark .syl-btn { background: var(--primary) !important; }
+
+/* ---------- भरोसा कार्ड (पहले बिना स्टाइल था) ---------- */
+.sz-trust, .sz-faq { padding: 0 12px; margin: 26px auto 0; max-width: none !important; width: 100%; }
+.sz-trust-box { text-align: left; }
+.sz-trust-box {
+    background: var(--ink); color: #f1e6ff; border-radius: 24px; padding: 26px 22px;
+    background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(255,255,255,.06) 31px 32px);
+}
+.sz-trust-box h3 { font-family: var(--f-head); color: #fff; font-size: 1.45rem; line-height: 1.3; margin: 0 0 8px; }
+.sz-trust-box h3 i { color: var(--saffron); margin-right: 8px; }
+.sz-trust-box p { max-width: 62ch; margin: 0 0 16px; color: #d9c8f0; }
+.sz-trust-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.sz-trust-btns a {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px;
+    background: #fff; color: var(--ink); font-weight: 700; font-family: var(--f-head);
+}
+.sz-trust-btns a:hover { background: var(--saffron); }
+
+/* ---------- सवाल-जवाब ---------- */
+.recent-title { font-family: var(--f-head); font-size: 1.25rem !important; color: var(--dark); }
+.sz-faq details { background: var(--card) !important; border: 1.5px solid var(--line); border-radius: 14px !important; }
+.sz-faq summary { font-family: var(--f-head); font-size: 1.05rem; }
+.sz-faq details[open] { border-color: var(--primary); }
+
+/* ---------- फ़ुटर ---------- */
+footer { background: var(--ink) !important; color: #d9c8f0; margin-top: 36px; border-radius: 28px 28px 0 0; }
+.footer-column h3 { font-family: var(--f-head); color: #fff; }
+.footer-column h3::after { background: var(--saffron) !important; }
+.footer-links a { color: #d9c8f0; }
+.footer-links a:hover { color: var(--saffron); }
+.social-links a { background: rgba(255,255,255,.1) !important; color: #fff !important; }
+.social-links a:hover { background: var(--saffron) !important; color: var(--ink) !important; }
+
+/* ---------- पॉपअप ---------- */
+.pack-modal .sz-head { background: var(--ink) !important; }
+.pack-modal .sz-head h2 { font-family: var(--f-head); }
+.sz-buy-btn, .ac-form .sz-buy-btn { background: var(--primary) !important; border-radius: 14px !important; font-family: var(--f-head); }
+.sz-buy-price { color: var(--ink); }
+html.dark .sz-buy-price { color: var(--saffron); }
+.sz-tabs button { border-radius: 10px; border-color: var(--line); color: var(--dark); background: transparent; font-family: var(--f-head); }
+.sz-tabs button.on { background: var(--ink) !important; color: #fff !important; border-color: var(--ink); }
+html.dark .sz-tabs button.on { background: var(--primary) !important; border-color: var(--primary); }
+
+/* ---------- फ़ोटो-जैसा तैरता बटन ---------- */
+.contact-btn.whatsapp { box-shadow: 0 6px 18px rgba(37,211,102,.4); }
+.floating-btn { background: var(--ink) !important; }
+
+/* ---------- फ़ोन ---------- */
+@media (max-width: 768px) {
+    header { padding: 52px 16px 30px 52px !important; border-radius: 0 0 26px 26px; background-image:
+        linear-gradient(90deg, transparent 34px, rgba(255,92,92,.55) 34px, rgba(255,92,92,.55) 36px, transparent 36px),
+        repeating-linear-gradient(180deg, transparent 0 31px, rgba(255,255,255,.07) 31px 32px),
+        radial-gradient(600px 300px at 90% -10%, rgba(196,32,107,.55), transparent 70%) !important; }
+    header h1 { font-size: 2.5rem !important; margin: 4px 0 6px !important; }
+    header .hero-sub { font-size: 1.08rem !important; }
+    header .byline { font-size: .78rem !important; }
+    .header-badge { display: flex !important; font-size: .85rem !important; margin-top: 14px !important; }
+    .hero-chips { margin-top: 16px !important; gap: 8px !important; }
+    .hero-chips button { padding: 10px 14px !important; font-size: .95rem !important; }
+
+    .search-container { padding: 10px 12px !important; }
+    .search-bar input { font-size: .95rem !important; padding: 11px 16px !important; }
+
+    .section-title, .exam-category { display: block !important; }
+    .section-title { margin: 20px 0 6px; }
+    .section-title h2 { font-size: 1.35rem !important; padding: 0 !important; }
+    .exam-category { padding: 2px 0 2px 12px !important; margin: 0 0 12px !important; }
+
+    .folders { gap: 10px !important; }
+    .folder { padding: 14px 12px !important; border-radius: 16px !important; }
+    .folder-icon { width: 44px; height: 44px; font-size: 1.2rem !important; margin: 0 0 10px !important; border-radius: 13px; }
+    .folder h3 { font-size: 1.02rem !important; margin: 0 0 8px !important; }
+    .folder button { padding: 9px 10px !important; font-size: .88rem !important; border-radius: 10px !important; }
+    .sz-price { font-size: .85rem !important; }
+
+    #syllabus { grid-template-columns: 1fr; gap: 8px; margin: 18px 0 !important; }
+    .syl-card { padding: 12px 14px !important; }
+    .syl-icon { width: 42px; height: 42px; }
+    .syl-text p { font-size: .8rem !important; }
+
+    .sz-trust-box { padding: 22px 18px; border-radius: 20px; }
+    .sz-trust-box h3 { font-size: 1.25rem; }
+
+    footer { border-radius: 22px 22px 0 0; }
+}
+
+/* ---------- नीचे का मेन्यू ---------- */
+@media (max-width: 768px) {
+    .sz-nav {
+        background: color-mix(in srgb, var(--card) 94%, transparent) !important; backdrop-filter: blur(12px);
+        border-top: 1px solid var(--line) !important; box-shadow: 0 -6px 24px rgba(28,11,51,.1) !important;
+    }
+    .sz-nav button { font-family: var(--f-body); font-size: .74rem !important; font-weight: 600; position: relative; }
+    .sz-nav button.on { color: var(--primary) !important; }
+    .sz-nav button.on::before {
+        content: ""; position: absolute; top: -7px; left: 30%; right: 30%; height: 3px;
+        background: var(--saffron); border-radius: 0 0 4px 4px;
+    }
+}
+
+@media (min-width: 769px) {
+    header { padding-top: 64px !important; padding-bottom: 52px !important; }
+    .footer-content { display: grid !important; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 28px; max-width: 1120px; margin: 0 auto !important; padding: 20px !important; }
+    .footer-column:not(:first-child), .footer-column:first-child p, .footer-column:first-child h3 { display: block !important; }
+    .social-links { display: flex !important; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-chips button { animation: none !important; }
+}
+
+/* ---------- खोलें / डाउनलोड अलग-अलग बटन ---------- */
+.sz-open { background: var(--ink) !important; width: 34px; height: 34px; }
+html.dark .sz-open { background: var(--primary) !important; }
+.sz-open-dl { background: transparent !important; color: var(--ink) !important; border: 1.5px solid var(--line); margin-left: 6px; cursor: pointer; }
+.sz-open-dl:hover { background: var(--saffron) !important; border-color: var(--saffron); }
+html.dark .sz-open-dl { color: var(--text) !important; }
+.sz-open-text { width: auto; }
+
+
+/* ---------- v3.8: कॉम्पैक्ट पॉपअप लिस्ट + फ़िल्टर ---------- */
+.pack-modal .sz-mat { padding: 7px 10px !important; margin-bottom: 6px !important; border-radius: 10px !important; gap: 8px; }
+.pack-modal .sz-mat-icon { width: 18px; font-size: 1rem; }
+.pack-modal .sz-mat-name { font-size: .9rem !important; line-height: 1.3; }
+.pack-modal .sz-mat-name small { font-size: .72rem; margin-top: 1px; }
+.pack-modal .sz-mat .sz-share { width: 30px; height: 30px; font-size: .78rem; }
+.pack-modal .sz-mat .sz-open { width: 30px !important; height: 30px !important; font-size: .78rem; }
+.pack-modal .sz-mat .sz-open-dl { margin-left: 2px; }
+.pack-modal .sz-mat .sz-open-text { padding: 0 12px; height: 30px !important; }
+.pack-modal .sz-body { padding-top: 10px; }
+.pack-modal .sz-group { margin-bottom: 12px; }
+.pack-modal .sz-group h4 { position: sticky; top: -1px; z-index: 1; background: var(--card); padding: 5px 0; font-size: .85rem; border-bottom: 1px dashed var(--line); margin-bottom: 6px; }
+.sz-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px 2px; max-width: 900px; width: 100%; margin: 0 auto; box-sizing: border-box; scrollbar-width: none; }
+.sz-chips::-webkit-scrollbar { display: none; }
+.sz-chips button { flex: none; border: 1.5px solid var(--line); background: transparent; color: var(--dark); border-radius: 999px; padding: 5px 13px; font: 600 .82rem var(--f-body); cursor: pointer; min-height: 32px; }
+.sz-chips button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+html.dark .sz-chips button.on { background: var(--primary); border-color: var(--primary); }
+.sz-none { text-align: center; color: var(--text-light); padding: 22px 8px; font-size: .92rem; }
+/* छोटे फ़ोन पर शेयर बटन छुपाएँ ताकि नाम को जगह मिले (शेयर अब भी रीडर/लाइन से हो सकता है: स्टार + खोलें + डाउनलोड रहते हैं) */
+@media (max-width: 400px) { .pack-modal .sz-mat .sz-share[title="शेयर करें"] { display: none; } }
+
+/* ---------- v3.8: पेड पैक खरीद बॉक्स ---------- */
+.sz-buy-desc { color: var(--text); font-size: .95rem; line-height: 1.5; margin: 0 0 6px; text-align: left; }
+.sz-buy-price small { font-family: var(--f-body); font-size: .8rem; font-weight: 600; color: var(--text-light); margin-left: 6px; }
+.sz-perks { list-style: none; margin: 0 0 14px; padding: 12px 14px; text-align: left; background: color-mix(in srgb, var(--saffron) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--saffron) 45%, transparent); border-radius: 14px; }
+.sz-perks li { display: flex; gap: 9px; align-items: flex-start; font-size: .9rem; line-height: 1.4; margin: 0 0 7px; color: var(--dark); }
+.sz-perks li:last-child { margin: 0; }
+.sz-perks i { color: #1e7e34; margin-top: 3px; flex: none; }
+.sz-perks .fa-whatsapp { color: #25d366; }
+.sz-sample-h { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px !important; color: var(--dark); font-size: .95rem; padding-top: 14px; border-top: 1px dashed var(--line); }
+.sz-sample-h i { color: var(--primary); }
+
+
+/* ---------- v3.9: छोटा होम पेज ---------- */
+header { padding-top: 40px !important; padding-bottom: 22px !important; }
+header h1 { margin: 6px 0 6px !important; }
+header .hero-sub { font-size: clamp(1rem, 3vw, 1.25rem) !important; }
+@media (max-width: 768px) {
+    header { padding: 34px 16px 20px 52px !important; }
+    header h1 { font-size: 2.1rem !important; margin: 2px 0 4px !important; }
+    header .hero-sub { font-size: 1rem !important; }
+    .search-container { padding: 10px 12px 4px !important; }
+}
+/* परीक्षा कार्ड: लंबा विवरण और टैग नहीं */
+.folder p, .folder .exam-tags { display: none !important; }
+.folder h3 { margin-bottom: 8px !important; }
+#folders-mp-exams { margin-top: 14px; }
+
+/* जल्दी-खोज बटन की एक पंक्ति */
+#syllabus.sz-quick { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; margin: 14px 0 !important; padding: 0 12px !important; }
+#syllabus.sz-quick button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px 6px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; color: var(--dark); font: 600 .85rem var(--f-body); cursor: pointer; min-height: 64px; }
+#syllabus.sz-quick button i { font-size: 1.25rem; color: var(--primary); }
+#syllabus.sz-quick button:hover { border-color: var(--primary); }
+#syllabus.sz-quick .q-desk { display: none; }
+@media (min-width: 769px) { #syllabus.sz-quick { grid-template-columns: repeat(4, 1fr) !important; padding: 0 !important; } #syllabus.sz-quick .q-desk { display: flex; } }
+
+/* नया जोड़ा गया: छोटा */
+#recent { padding: 0 12px; }
+#recent .recent-title { font-size: 1rem !important; margin: 14px 0 8px; }
+
+/* फ्री खाता: पतली पट्टी */
+#acctBanner { margin-top: 14px !important; }
+.ac-slim { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; cursor: pointer; background: color-mix(in srgb, var(--primary) 9%, var(--card)); border: 1.5px dashed color-mix(in srgb, var(--primary) 55%, transparent); color: var(--dark); font-size: .88rem; line-height: 1.4; }
+.ac-slim > i { color: var(--primary); font-size: 1.3rem; flex: none; }
+.ac-slim span { flex: 1; min-width: 0; }
+.ac-slim em { flex: none; font-style: normal; font-weight: 700; color: var(--primary); white-space: nowrap; }
+
+/* भरोसा: पतली पट्टी */
+.sz-trust-slim { margin-top: 14px !important; }
+.sz-trust-slim .sz-trust-box { padding: 14px 16px !important; border-radius: 16px !important; }
+.sz-trust-slim .sz-trust-box h3 { font-size: 1.02rem !important; margin: 0 0 10px !important; }
+.sz-trust-slim .sz-trust-btns { gap: 8px; }
+.sz-trust-slim .sz-trust-btns a { padding: 7px 12px !important; font-size: .85rem !important; }
+
+/* footer: पतली पट्टी */
+footer.sz-foot { margin-top: 22px !important; padding: 18px 16px calc(84px + env(safe-area-inset-bottom, 0px)); text-align: center; border-radius: 22px 22px 0 0; }
+@media (min-width: 769px) { footer.sz-foot { padding-bottom: 20px; } }
+.sz-foot-row b { font-family: var(--f-head); font-size: 1.15rem; color: #fff; margin-right: 10px; }
+.sz-foot-row span { font-size: .78rem; opacity: .75; letter-spacing: .02em; }
+.sz-foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 10px 0; font-size: .85rem; }
+.sz-foot-links a { color: #d9c8f0; text-decoration: none; }
+.sz-foot-links a:hover { color: var(--saffron); }
+.sz-foot-links i { margin-right: 5px; color: var(--saffron); }
+footer.sz-foot .footer-bottom { border: 0; padding: 0; margin: 0; background: none; }
+footer.sz-foot .footer-bottom p { margin: 0; font-size: .75rem; opacity: .7; }
+footer.sz-foot .footer-bottom a { color: inherit; }
+
+
+/* ---------- v4.0: आगे पढ़ें पट्टी ---------- */
+#resume { padding: 0 12px; margin-top: 12px; }
+#resume:empty { display: none !important; }
+.sz-resume { display: flex; align-items: stretch; background: var(--ink); color: #fff; border-radius: 14px; overflow: hidden; }
+.sz-resume a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: inherit; text-decoration: none; }
+.sz-resume a > i:first-child { color: var(--saffron); font-size: 1.3rem; flex: none; }
+.sz-resume a > span { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.sz-resume small { font-size: .72rem; opacity: .75; letter-spacing: .03em; }
+.sz-resume b { font-size: .95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sz-resume em { font-style: normal; font-size: .78rem; color: #d9c8f0; }
+.sz-resume .go { color: var(--saffron); flex: none; }
+.sz-resume button { flex: none; width: 44px; background: rgba(255,255,255,.08); border: 0; color: #fff; font-size: 1.3rem; cursor: pointer; }
+
+
+/* ---------- v4.1: लोगो ---------- */
+.folder .folder-icon.has-logo { width: 64px !important; height: 64px !important; border-radius: 18px !important; padding: 4px; margin: 0 0 10px !important; display: grid; place-items: center; overflow: hidden; background: #fff !important; border: 1.5px solid var(--line); box-shadow: 0 6px 16px rgba(28,11,51,.12); font-size: 1.4rem !important; }
+.folder .folder-icon.has-logo img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 13px; }
+.folder .folder-icon.has-logo i { display: none; color: var(--primary); }
+.folder .folder-icon.has-logo.logo-failed img { display: none; }
+.folder .folder-icon.has-logo.logo-failed i { display: inline-block; }
+@media (min-width: 769px) { .folder .folder-icon.has-logo { width: 80px !important; height: 80px !important; border-radius: 22px !important; } }
+html.dark .folder .folder-icon.has-logo { background: #f4f1fa !important; }
+/* पॉपअप के ऊपर की पट्टी में लोगो */
+.sz-head-logo { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #fff; padding: 3px; display: grid; place-items: center; }
+.sz-head-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 9px; }
+/* हीरो में "Study Zone" नाम के पास साइट का लोगो */
+header h1 { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
+.hero-logo { flex: none; width: 1.15em; height: 1.15em; object-fit: contain; border-radius: .28em; background: #fff; padding: .06em; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+/* सिलेबस / वीडियो / PYQ / क्विज़ के रंगीन आइकन */
+#syllabus.sz-quick button i { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 1.15rem; color: #fff; box-shadow: 0 5px 12px rgba(28,11,51,.18); }
+#syllabus.sz-quick button:nth-child(1) i { background: linear-gradient(135deg, #6a3df0, #a44bd6); }
+#syllabus.sz-quick button:nth-child(2) i { background: linear-gradient(135deg, #ff3b30, #d9261c); }
+#syllabus.sz-quick button:nth-child(3) i { background: linear-gradient(135deg, #ffb703, #ff8a00); }
+#syllabus.sz-quick button:nth-child(4) i { background: linear-gradient(135deg, #00b894, #00897b); }
+#syllabus.sz-quick button { gap: 7px; }
+
+
+/* =========================================================
+   Study Zone v4.5 — Premium responsive frontend refresh
+   Existing JS hooks, data IDs and payment flows are preserved.
+   ========================================================= */
+:root {
+    --sz-brand: #5b35b5;
+    --sz-brand-deep: #25134f;
+    --sz-pink: #d92f83;
+    --sz-gold: #ffbf47;
+    --sz-surface: #ffffff;
+    --sz-border: color-mix(in srgb, var(--line) 82%, transparent);
+}
+html { scroll-behavior: smooth; }
+body { letter-spacing: .005em; }
+header {
+    isolation: isolate;
+    min-height: 340px;
+    padding-top: 72px !important;
+    padding-bottom: 42px !important;
+    background-color: #21113f !important;
+    background-image:
+      radial-gradient(ellipse at 82% 15%, rgba(217,47,131,.34), transparent 34%),
+      radial-gradient(ellipse at 8% 95%, rgba(91,53,181,.55), transparent 42%),
+      linear-gradient(125deg, #1c1038 0%, #30205c 54%, #241044 100%) !important;
+}
+header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 340px;
+    height: 340px;
+    right: max(4%, calc((100% - 1120px)/2));
+    top: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.11);
+    box-shadow: 0 0 0 34px rgba(255,255,255,.025), 0 0 0 70px rgba(255,255,255,.018);
+    pointer-events: none;
+}
+.sz-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 13px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px;
+    background: rgba(255,255,255,.08);
+    color: #f5eaff;
+    font-size: .86rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    backdrop-filter: blur(8px);
+}
+.sz-live-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #63e6a2; box-shadow: 0 0 0 4px rgba(99,230,162,.14);
+}
+header h1 {
+    font-family: var(--f-head) !important;
+    font-size: clamp(3rem, 7vw, 5.2rem) !important;
+    letter-spacing: -.045em !important;
+    margin-top: 20px !important;
+}
+header h1 span {
+    color: #ffc65b;
+    text-shadow: 0 8px 30px rgba(255,198,91,.15);
+}
+header .hero-sub {
+    max-width: 650px !important;
+    color: #eee5ff !important;
+    font-size: clamp(1.08rem, 2.4vw, 1.38rem) !important;
+}
+header .byline {
+    color: #c9b9e8 !important;
+    font-weight: 700;
+    letter-spacing: .12em !important;
+    font-size: .76rem !important;
+}
+.sz-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+}
+.sz-hero-actions button, .sz-hero-actions a {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 18px;
+    border-radius: 13px;
+    font: 700 1rem var(--f-head);
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    text-decoration: none;
+}
+.sz-hero-actions button:hover, .sz-hero-actions a:hover { transform: translateY(-2px); }
+.sz-hero-primary {
+    color: #2b174e !important;
+    background: linear-gradient(135deg, #ffd477, #ffb83f) !important;
+    border: 1px solid rgba(255,255,255,.25) !important;
+    box-shadow: 0 8px 22px rgba(255,184,63,.2);
+}
+.sz-hero-secondary {
+    color: #fff !important;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.3);
+}
+.sz-hero-ghost {
+    color: #f4eaff !important;
+    background: transparent !important;
+    border: 1px solid rgba(255,255,255,.22) !important;
+}
+.sz-hero-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 20px;
+    margin-top: 20px;
+    color: #d7c9ed;
+    font-size: .84rem;
+}
+.sz-hero-proof i { color: #ffc65b; margin-right: 5px; }
+.sz-acct, .sz-theme { box-shadow: 0 5px 18px rgba(0,0,0,.14); }
+.search-container {
+    position: relative;
+    z-index: 4;
+    max-width: 790px !important;
+    margin: -25px auto 0 !important;
+    padding: 0 18px !important;
+    background: transparent !important;
+}
+.sz-search-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 4px 8px;
+    color: var(--dark);
+    font-weight: 800;
+    font-family: var(--f-head);
+}
+.sz-search-heading small { color: var(--text-light); font: 500 .82rem var(--f-body); }
+.search-bar {
+    min-height: 62px;
+    border-radius: 18px !important;
+    border: 1px solid var(--line) !important;
+    box-shadow: 0 14px 38px rgba(37,19,79,.12) !important;
+}
+.search-bar input { min-width: 0; }
+.search-bar button { min-width: 52px; min-height: 48px; }
+.sz-popular-searches {
+    max-width: 760px;
+    margin: 9px auto 24px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    color: var(--text-light);
+    font-size: .82rem;
+}
+.sz-popular-searches button {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 11px;
+    background: var(--card);
+    color: var(--text);
+    font: 600 .8rem var(--f-body);
+    cursor: pointer;
+    transition: .18s ease;
+}
+.sz-popular-searches button:hover { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
+.container { max-width: 1160px !important; padding-left: 20px; padding-right: 20px; }
+.sz-section-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 24px 0 17px;
+}
+.sz-section-kicker {
+    color: var(--primary);
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+.sz-section-intro h2 {
+    margin: 2px 0 0;
+    color: var(--dark);
+    font: 800 clamp(1.5rem, 3vw, 2rem)/1.2 var(--f-head);
+}
+.sz-section-intro p { margin: 5px 0 0; color: var(--text-light); font-size: .92rem; }
+.sz-section-icon {
+    width: 54px; height: 54px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 17px;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 11%, var(--card));
+    font-size: 1.35rem;
+}
+#mp-exams .folders { margin-top: 0 !important; }
+.folder {
+    min-height: 220px;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease !important;
+}
+.folder:focus-within { outline: 3px solid color-mix(in srgb, var(--primary) 30%, transparent); outline-offset: 2px; }
+#recent { margin-top: 30px; }
+#syllabus { margin-top: 28px !important; }
+.syl-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease !important; }
+.syl-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(37,19,79,.09) !important; }
+.ac-box { border: 1px solid var(--line); }
+.ac-hero { text-align: center; padding: 6px 0 12px; }
+.ac-logo {
+    width: 62px; height: 62px; margin: 0 auto 10px;
+    display: grid; place-items: center; border-radius: 20px;
+    color: #fff; background: linear-gradient(135deg,var(--primary),var(--secondary));
+    box-shadow: 0 8px 20px rgba(138,47,201,.22); font-size: 1.55rem;
+}
+.ac-hero h2 { color: var(--dark); font: 800 1.6rem var(--f-head); }
+.ac-hero p { color: var(--text-light); font-size: .92rem; }
+.ac-perks { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:12px; }
+.ac-perks span { padding:5px 9px; border-radius:999px; color:var(--primary); background:color-mix(in srgb,var(--primary) 9%,var(--card)); font-size:.78rem; font-weight:700; }
+.ac-f { position:relative; margin:10px 0; }
+.ac-f input { width:100%; min-height:48px; border:1px solid var(--line); border-radius:12px; padding:10px 42px; background:var(--paper); color:var(--text); }
+.ac-f > i { position:absolute; left:15px; top:16px; color:var(--text-light); }
+.ac-f .ac-eye { position:absolute; right:8px; top:7px; min-width:34px; min-height:34px; border-radius:9px; }
+.ac-safe { color:var(--text-light); font-size:.8rem; text-align:center; margin-top:10px; }
+.ac-slim {
+    display:flex; align-items:center; gap:12px; padding:15px 17px;
+    border:1px solid color-mix(in srgb,var(--primary) 24%,var(--line));
+    border-radius:16px; background:linear-gradient(110deg,color-mix(in srgb,var(--primary) 8%,var(--card)),var(--card));
+    color:var(--text); box-shadow:var(--shadow); cursor:pointer;
+}
+.ac-slim > i { color:var(--primary); font-size:1.5rem; }
+.ac-slim span { flex:1; font-size:.9rem; }
+.ac-slim em { color:var(--primary); font-style:normal; font-weight:800; white-space:nowrap; }
+.sz-nav { z-index: 999; }
+.sz-foot { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent);
+    outline-offset: 2px;
+}
+@media (min-width: 1000px) {
+    header { min-height: 390px; }
+    header::after { right: calc((100% - 1100px)/2 + 5px); top: 28px; }
+    .container { padding-left: 26px; padding-right: 26px; }
+}
+@media (max-width: 768px) {
+    header { min-height: 0; padding: 64px 16px 34px 52px !important; }
+    header::after { width: 180px; height: 180px; right: -65px; top: 55px; box-shadow: 0 0 0 22px rgba(255,255,255,.025), 0 0 0 46px rgba(255,255,255,.018); }
+    .sz-hero-eyebrow { font-size: .7rem; line-height: 1.35; max-width: 100%; }
+    header h1 { font-size: clamp(2.5rem, 12vw, 3.5rem) !important; margin-top: 16px !important; }
+    header .hero-sub { font-size: 1rem !important; max-width: 100% !important; }
+    .sz-hero-actions { gap: 8px; margin-top: 18px; }
+    .sz-hero-actions button, .sz-hero-actions a { min-height: 42px; padding: 9px 12px; font-size: .88rem; }
+    .sz-hero-proof { gap: 6px 12px; font-size: .72rem; }
+    .search-container { margin-top: -17px !important; padding: 0 12px !important; }
+    .sz-search-heading { padding: 0 3px 6px; font-size: .94rem; }
+    .sz-search-heading small { font-size: .7rem; }
+    .search-bar { min-height: 54px; }
+    .sz-popular-searches { padding: 0 12px; margin: 8px auto 18px; gap: 6px; }
+    .container { padding-left: 14px; padding-right: 14px; }
+    .sz-section-intro { margin: 18px 0 12px; }
+    .sz-section-intro p { font-size: .82rem; }
+    .sz-section-icon { width: 44px; height: 44px; border-radius: 14px; }
+}
+@media (max-width: 390px) {
+    .sz-search-heading small { display: none; }
+    .sz-hero-actions button, .sz-hero-actions a { font-size: .82rem; padding: 8px 10px; }
+    .sz-hero-proof { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .folder, .syl-card, .sz-hero-actions button, .sz-hero-actions a { transition: none !important; }
+}
+
+/* v4.5.14: काली पट्टी में YouTube / Telegram / Instagram अपने असली रंगों में */
+.sz-trust-btns a { color: #fff !important; border: 0 !important; }
+.sz-trust-btns a i { color: #fff; }
+.sz-trust-btns a[href*="youtube"] { background: #e62117 !important; }
+.sz-trust-btns a[href*="t.me"] { background: #229ed9 !important; }
+.sz-trust-btns a[href*="whatsapp.com"] { background: #25d366 !important; }
+.sz-trust-btns a[href*="instagram"] { background: linear-gradient(45deg,#f9a03f,#e1306c 55%,#833ab4) !important; }
+.sz-trust-btns a:hover { filter: brightness(1.1); transform: translateY(-1px); }

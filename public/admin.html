@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin Panel - Study Zone</title>
+<meta name="theme-color" content="#2b1850">
+<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    body { padding-bottom: 60px; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 20px; }
+    .top { background: linear-gradient(135deg, #2c3e50, #34495e); color: #fff; padding: 22px 26px; border-radius: 15px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .top h1 { font-size: 1.4rem; }
+    .top a, .top button { color: #fff; }
+    .card { background: #fff; border-radius: 15px; box-shadow: var(--shadow); padding: 22px; margin-bottom: 18px; }
+    .btn { border: none; border-radius: 50px; padding: 10px 20px; cursor: pointer; font-weight: 600; color: #fff; background: linear-gradient(135deg, var(--success), var(--success-dark)); font-size: .95rem; }
+    .btn.red { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+    .btn.gray { background: #6c757d; }
+    .btn.small { padding: 6px 14px; font-size: .85rem; }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    label { display: block; font-weight: 600; margin: 12px 0 5px; font-size: .9rem; }
+    input[type=text], input[type=password], input[type=url], input[type=number], input[type=date], select, textarea { width: 100%; padding: 11px 14px; border: 2px solid #e1e5ea; border-radius: 10px; font-size: 1rem; background: #fff; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .hint { color: var(--text-light); font-size: .82rem; margin-top: 4px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 200px; }
+    .pack { border: 2px solid #eef0f3; border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+    .pack-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; background: #fafbfc; }
+    .pack-head:hover { background: #f3f5f8; }
+    .pack-head .ic { color: var(--primary); font-size: 1.4rem; width: 30px; text-align: center; }
+    .pack-head .t { flex: 1; font-weight: 600; }
+    .pack-head .t small { display: block; font-weight: 400; color: var(--text-light); }
+    .badge { background: #e8f7ee; color: var(--success-dark); padding: 3px 12px; border-radius: 50px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+    .pack-body { display: none; padding: 16px; border-top: 2px solid #eef0f3; }
+    .pack.open .pack-body { display: block; }
+    .mat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; background: var(--light); border-radius: 10px; margin-bottom: 8px; }
+    .mat .n { flex: 1 1 220px; min-width: 0; }
+    .mat i.k { color: var(--primary); width: 26px; text-align: center; font-size: 1.2rem; }
+    .mat .n { flex: 1; word-break: break-word; }
+    .mat .n small { display: block; color: var(--text-light); }
+    .mat a { color: var(--accent); font-size: .85rem; }
+    .add-box { background: #fff7f9; border: 2px dashed #ffc2d1; border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+    .add-box.link { background: #f4f9ff; border-color: #b9d8ff; }
+    .add-box h4 { margin-bottom: 4px; }
+    .progress { height: 10px; background: #e9ecef; border-radius: 10px; overflow: hidden; margin-top: 10px; display: none; }
+    .progress > div { height: 100%; width: 0; background: var(--success); transition: width .2s; }
+    .cat-title { margin: 24px 0 10px; color: var(--dark); font-size: 1.1rem; }
+    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 12px 22px; border-radius: 50px; display: none; z-index: 99; max-width: 90%; text-align: center; }
+    #toast.err { background: #c0392b; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .tbl th, .tbl td { padding: 8px 10px; border-bottom: 1px solid #eef0f3; text-align: left; vertical-align: top; }
+    .tbl th { background: #fafbfc; position: sticky; top: 0; }
+    .tbl-wrap { overflow-x: auto; max-height: 460px; overflow-y: auto; margin-top: 12px; }
+    .st-paid { color: var(--success-dark); font-weight: 700; } .st-pending { color: #c28a00; font-weight: 700; }
+    #login { max-width: 400px; margin: 90px auto; }
+    #app { display: none; }
+
+    /* v3.5 एडमिन: सारांश, आज के काम, चिपका हुआ मेन्यू */
+    .dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .dash .tile { background: #fff; border-radius: 14px; box-shadow: var(--shadow); padding: 14px 16px; border-left: 5px solid var(--primary); }
+    .dash .tile b { display: block; font-size: 1.5rem; line-height: 1.2; color: var(--dark); }
+    .dash .tile span { font-size: .8rem; color: var(--text-light); }
+    .dash .tile.warn { border-left-color: #e67e22; background: #fff8ee; }
+    .dash .tile.good { border-left-color: var(--success); }
+    .ck { display: flex; align-items: center; gap: 10px; font-weight: 500; margin: 8px 0 0; cursor: pointer; }
+    .ck input { width: 20px; height: 20px; accent-color: var(--success-dark); flex: none; }
+    .ck.done { color: var(--text-light); text-decoration: line-through; }
+    .qnav { position: sticky; top: 0; z-index: 60; display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px; margin: 0 0 14px; background: #f5f7fa; scrollbar-width: none; }
+    .qnav button { flex: none; border: 0; border-radius: 50px; padding: 8px 14px; font-weight: 600; font-size: .85rem; background: #fff; color: var(--dark); box-shadow: var(--shadow); cursor: pointer; }
+    .qnav button:active { background: var(--primary); color: #fff; }
+    .card { scroll-margin-top: 56px; }
+    @media (max-width: 600px) { .wrap { padding: 12px; } .card { padding: 16px; } .top { padding: 16px; } .top h1 { font-size: 1.15rem; } }
+
+    /* Study Zone v4.5 — Admin visual refresh */
+    body { background: #f5f2fa; color:#29213a; font-family:'Hind','Noto Sans Devanagari',system-ui,sans-serif; }
+    .wrap { max-width:1180px; padding:22px; }
+    .top { background:radial-gradient(circle at 92% 0%,rgba(217,47,131,.28),transparent 30%),linear-gradient(125deg,#1d1038,#3a246d); border-radius:20px; padding:24px 26px; box-shadow:0 12px 30px rgba(36,19,68,.16); }
+    .top h1 { font-size:1.65rem; letter-spacing:-.02em; }
+    .card { border:1px solid #ebe5f2; border-radius:18px; box-shadow:0 8px 25px rgba(36,19,68,.055); padding:clamp(16px,2.5vw,25px); }
+    .card h2,.card h3 { color:#28164e; }
+    input[type=text],input[type=password],input[type=url],input[type=number],input[type=date],select,textarea { border:1.5px solid #e5deed; border-radius:11px; min-height:43px; transition:border-color .15s,box-shadow .15s; }
+    input:focus,select:focus,textarea:focus { border-color:#8058c8; box-shadow:0 0 0 3px rgba(128,88,200,.12); outline:none; }
+    .btn { background:linear-gradient(120deg,#5b35b5,#7d45c5); border-radius:11px; box-shadow:0 4px 12px rgba(91,53,181,.14); }
+    .btn.red { background:linear-gradient(120deg,#cf347d,#a52b8a); }
+    .btn.gray { background:#726b80; }
+    .pack { border:1px solid #e8e1ef; border-radius:14px; }
+    .pack-head { background:#faf8fd; }
+    .pack-head:hover { background:#f3effa; }
+    .badge { background:#f0eafa; color:#5b35b5; }
+    .mat { background:#f8f6fb; border:1px solid #eee8f4; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid rgba(91,53,181,.28); outline-offset:2px; }
+    @media(max-width:650px){.wrap{padding:12px}.top{padding:18px;border-radius:15px}.top h1{font-size:1.3rem}.card{padding:15px;border-radius:15px}.row{gap:8px}.row>*{min-width:100%}}
+
+
+/* v4.5.2 Admin usability upgrade */
+.wrap{max-width:1440px}.top{position:relative;overflow:hidden}.top:after{content:"";position:absolute;width:220px;height:220px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:18%;top:-145px;pointer-events:none}.top h1{display:flex;align-items:center;gap:12px}.top h1 i{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.13)}
+.qnav{top:8px;padding:10px;border:1px solid #e9e2f1;border-radius:15px;background:rgba(250,248,253,.96);backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(36,19,68,.07)}.qnav button{border:1px solid #eee7f5;transition:transform .15s,background .15s,color .15s;white-space:nowrap}.qnav button:hover{transform:translateY(-1px);background:#f1eafa;color:#4e2b9a}.qnav button.active{background:linear-gradient(120deg,#5b35b5,#7d45c5);color:#fff;border-color:transparent}.qnav .qsep{flex:none;align-self:center;font-size:.7rem;font-weight:800;color:#7d45c5;padding:0 2px 0 8px;margin-left:4px;border-left:2px solid #e3d9f2;white-space:nowrap}
+.qnav .qsep:first-child{border-left:0;margin-left:0;padding-left:2px}
+.qnav button:focus-visible{outline:3px solid rgba(91,53,181,.3);outline-offset:2px}
+.dash{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}.dash .tile{border:1px solid #ebe5f2;border-left:4px solid #8058c8;transition:transform .15s,box-shadow .15s}.dash .tile:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(36,19,68,.09)}.dash .tile b{font-variant-numeric:tabular-nums}#chk{background:linear-gradient(145deg,#fff,#fbf9ff)}.card[id^="c"]{scroll-margin-top:82px}.card h2,.card h3{display:flex;align-items:center;gap:9px}.card h3 i{color:#7048b6}.tbl-wrap{border:1px solid #eee8f4;border-radius:12px}.tbl th{background:#f7f3fb;color:#38245e}.tbl tr:hover td{background:#fcfaff}#toast{box-shadow:0 10px 28px rgba(0,0,0,.18)}.btn:focus-visible{outline:3px solid rgba(91,53,181,.3);outline-offset:3px}
+@media(max-width:650px){.qnav{top:4px;margin-left:-2px;margin-right:-2px}.qnav button{padding:8px 11px;font-size:.8rem}.dash{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .tile{padding:12px}.dash .tile b{font-size:1.25rem}.top h1{font-size:1.15rem}}
+
+.selall{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.88rem;color:var(--text-light);cursor:pointer}
+.mchk,.selall input{width:20px;height:20px;accent-color:#8058c8;flex:none}
+#bulkbar{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:90;background:#2b2140;color:#fff;border-radius:14px;padding:10px 12px;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#bulkbar b{margin-right:4px}
+#bulkbar select{flex:1 1 150px;min-width:0;padding:8px;border-radius:8px;border:0;font-size:.85rem}
+#bulkbar .btn{white-space:nowrap}
+details summary{cursor:pointer;font-weight:600;padding:8px 0}details.more{margin-top:12px}
+</style>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/admin.webmanifest">
+<link rel="apple-touch-icon" href="/admin-icon-192.png">
+<style>#home{display:grid;gap:12px}#qnav{flex-wrap:wrap;position:static}.btn.big{padding:22px;font-size:1.25rem;width:100%}#back{margin-bottom:12px}</style>
+</head>
+<body>
+
+<div class="wrap">
+
+    <!-- लॉगिन -->
+    <div id="login" class="card">
+        <div style="text-align:center;margin-bottom:10px"><img src="/logo.png" alt="Study Zone लोगो" width="64" height="64" style="width:64px;height:64px;border-radius:12px;object-fit:cover;vertical-align:middle;"></div>
+        <h2 style="margin-bottom:6px"><i class="fas fa-lock"></i> एडमिन लॉगिन</h2>
+        <p class="hint">Study Zone Admin Panel</p>
+        <label for="pw">पासवर्ड</label>
+        <input type="password" id="pw" placeholder="पासवर्ड डालें" autocomplete="current-password">
+        <button class="btn" style="width:100%;margin-top:16px" onclick="login()">लॉगिन</button>
+    </div>
+
+    <!-- मुख्य पैनल -->
+    <div id="app">
+        <div class="top">
+            <h1><img src="/logo.png" alt="Study Zone लोगो" width="30" height="30" style="width:30px;height:30px;border-radius:12px;object-fit:cover;vertical-align:middle;margin-right:6px"> Study Zone - Admin</h1>
+            <div>
+                <button id="admInstall" class="btn small" style="display:none;margin-right:6px" onclick="admInstall()"><i class="fas fa-download"></i> ऐप इंस्टॉल</button>
+                <a href="/" target="_blank" class="btn small gray" style="margin-right:6px"><i class="fas fa-eye"></i> वेबसाइट देखें</a>
+                <button class="btn small red" onclick="logout()"><i class="fas fa-sign-out-alt"></i> लॉगआउट</button>
+            </div>
+        </div>
+
+        <div id="warnBox"></div>
+
+        <div class="dash" id="dash"></div>
+
+        <div class="card" id="chk">
+            <h4 style="margin-bottom:8px"><i class="fas fa-list-check"></i> आज के काम <span class="hint" id="chkNote"></span></h4>
+            <label class="ck"><input type="checkbox" data-k="content"> आज का नया कंटेंट डाला (नोट्स / टेस्ट / वीडियो)</label>
+            <label class="ck"><input type="checkbox" data-k="pay"> नई खरीद और अधूरे ऑर्डर देखे</label>
+            <label class="ck"><input type="checkbox" data-k="pw"> पासवर्ड रीसेट के अनुरोध निपटाए (WhatsApp)</label>
+            <label class="ck"><input type="checkbox" data-k="yt"> YouTube वीडियो के डिस्क्रिप्शन में साइट का लिंक लगाया</label>
+        </div>
+
+        <div class="qnav" id="qnav">
+            <span class="qsep">📝 परीक्षा</span>
+            <button onclick="jump('cQuestions');loadQuestions()"><i class="fas fa-circle-question"></i> प्रश्न बैंक</button>
+            <button onclick="jump('cExams');loadExamQuestionChoices();loadExams()"><i class="fas fa-clipboard-check"></i> ऑनलाइन परीक्षा</button>
+            <span class="qsep">💰 कमाई</span>
+            <button onclick="jump('cAcc','acBox',toggleAccts)"><i class="fas fa-id-card"></i> खाते</button>
+            <button onclick="jump('cCpn','cpBox',toggleCoupons)"><i class="fas fa-ticket-alt"></i> कूपन</button>
+            <span class="qsep">🌐 साइट</span>
+            <button onclick="jump('cIns','insBox',toggleInsights)"><i class="fas fa-chart-line"></i> विज़िटर</button>
+            <button onclick="jump('cBook');bookInit()"><i class="fas fa-calculator"></i> फ़ॉर्मूला बुक</button>
+            <span class="qsep">⚙️ सिस्टम</span>
+            <button onclick="jump('cSet','setBox',toggleSettings)"><i class="fas fa-cogs"></i> सेटिंग</button>
+            <button onclick="jump('cBak')"><i class="fas fa-shield-halved"></i> बैकअप</button>
+        </div>
+
+        <div id="home">
+            <button class="btn big" onclick="openAdd()">➕ Notes डालें</button>
+            <button class="btn big" onclick="show('cCont')">📚 मेरे Notes</button>
+            <button class="btn big" onclick="jump('cPay','stBox',toggleStudents)">💰 बिक्री</button>
+            <button class="btn big" onclick="jump('cBook');bookInit()">📐 फ़ॉर्मूला बुक</button>
+            <button class="btn big" onclick="openZip()">📦 ZIP / फ़ोल्डर से अपलोड</button>
+            <button class="btn big gray" onclick="show('qnav')">⚙️ और</button>
+        </div>
+        <button class="btn gray" id="back" onclick="show('home')">← वापस</button>
+        <div class="card" id="cZipUp" style="display:none">
+            <h3>📦 ZIP / फ़ोल्डर से अपलोड</h3>
+            <p class="hint">ZIP (या पूरा फ़ोल्डर) चुनें — पेज उसे खोलकर हर PDF/फ़ाइल <b>अलग-अलग मटेरियल</b> बनाकर जोड़ता है। ZIP आपके फ़ोन/कंप्यूटर में ही खुलती है (Chrome नया वर्ज़न)। बहुत बड़ी ZIP (500MB से ऊपर) हो तो उसकी जगह <b>फ़ोल्डर</b> चुनें।</p>
+            <label>1. ZIP फ़ाइल चुनें</label>
+            <input type="file" id="zuZip" accept=".zip" onchange="zuPickZip(this)">
+            <label>या पूरा फ़ोल्डर चुनें</label>
+            <input type="file" id="zuDir" webkitdirectory multiple onchange="zuPickDir(this)">
+            <div id="zuInfo" class="hint" style="margin-top:8px"></div>
+            <label>2. किस पैक में डालना है?</label>
+            <select id="zuPack"></select>
+            <label class="ck"><input type="checkbox" id="zuSplit" onchange="zuRender()"> अलग-अलग फ़ोल्डर अलग-अलग पैक में डालने हैं (हर फ़ोल्डर के लिए पैक मैं चुनूँगा)</label>
+            <div id="zuMap"></div>
+            <p class="hint">नया पैक अपने-आप नहीं बनेगा — फ़ाइलें सिर्फ़ आपके चुने हुए मौजूदा पैक में जुड़ेंगी। नया पैक चाहिए तो पहले "मेरे Notes → नया विषय बनाएँ" से बना लें।</p>
+            <label>कहाँ दिखे</label>
+            <select id="zuSec"><option value="pre">सामान्य / पेपर (Pre)</option><option value="mains">Mains Exam</option><option value="syllabus">Syllabus (सिलेबस)</option><option value="test">Test (टेस्ट)</option><option value="pyq">PYQ (पिछले साल के प्रश्न)</option></select>
+            <label class="ck"><input type="checkbox" id="zuDraft" checked> ड्राफ्ट रखें (विद्यार्थियों को तब तक नहीं दिखेगा जब तक आप "मेरे Notes" में चुनकर "दिखाएँ" न करें) — सुझाव: चालू रखें</label>
+            <div class="progress" id="zuBar"><div></div></div><p class="hint" id="zuLab"></p>
+            <button class="btn" id="zuGo" onclick="zuRun()">⬆️ अपलोड शुरू करें</button>
+        </div>
+        <div class="card" id="cAdd">
+            <label>1. विषय चुनें</label>
+            <select id="addSub" onchange="addForm()"></select>
+            <button class="btn gray small" style="margin-top:8px" onclick="show('cCont');if($('newForm').style.display!=='block')toggleNew()">+ नया विषय</button>
+            <div id="addBox"></div>
+        </div>
+        <div class="card" id="cCont">
+            <button class="btn" onclick="toggleNew()"><i class="fas fa-plus"></i> नया विषय बनाएँ</button>
+            <p class="hint" style="margin-top:8px">पैक = होमपेज पर दिखने वाला एक कार्ड (जैसे "SSC CGL Complete Pack")। हर पैक के अंदर आप कई PDF / लिंक / टेस्ट डाल सकते हैं।</p>
+            <div id="newForm" style="display:none"></div>
+            <input type="text" id="q" placeholder="🔍 पैक या नोट्स का नाम खोजें..." oninput="renderSoon()" style="margin-top:14px">
+        </div>
+
+        
+        <div id="list"></div>
+
+        <div class="card" id="cQuestions">
+            <h3><i class="fas fa-circle-question"></i> नया प्रश्न बैंक</h3>
+            <p class="hint">यह प्रश्न बैंक पुराने PDF/HTML टेस्ट और भुगतान सिस्टम से अलग सुरक्षित रहेगा। प्रश्न हिंदी/English दोनों में रख सकते हैं।</p>
+            <div class="row"><div><label>विषय</label><input id="qbSubject" maxlength="80" placeholder="जैसे सामान्य ज्ञान"></div><div><label>टॉपिक</label><input id="qbTopic" maxlength="100" placeholder="जैसे भारतीय संविधान"></div></div>
+            <label>प्रश्न (हिंदी)</label><textarea id="qbHi" rows="2" maxlength="2000" placeholder="प्रश्न हिंदी में लिखें"></textarea>
+            <label>Question (English - वैकल्पिक)</label><textarea id="qbEn" rows="2" maxlength="2000" placeholder="Write question in English"></textarea>
+            <div class="row"><div><label>विकल्प A</label><input id="qbA" maxlength="500"></div><div><label>विकल्प B</label><input id="qbB" maxlength="500"></div></div>
+            <div class="row"><div><label>विकल्प C</label><input id="qbC" maxlength="500"></div><div><label>विकल्प D</label><input id="qbD" maxlength="500"></div></div>
+            <div class="row"><div><label>सही विकल्प</label><select id="qbAnswer"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div><div><label>सही उत्तर के अंक</label><input id="qbMarks" type="number" min="0" max="10" value="1"></div><div><label>गलत उत्तर पर कटौती</label><input id="qbNegative" type="number" min="0" max="10" step="0.25" value="0"></div></div>
+            <label>व्याख्या (हिंदी - वैकल्पिक)</label><textarea id="qbExplain" rows="2" maxlength="1500"></textarea>
+            <button class="btn small" id="qbSaveBtn" onclick="saveQuestion()"><i class="fas fa-save"></i> प्रश्न सेव करें</button> <button class="btn small gray" id="qbCancelBtn" style="display:none" onclick="cancelQEdit()">रद्द करें</button>
+            <details style="margin-top:14px;border:1px solid #e3d9f2;border-radius:12px;padding:10px"><summary style="cursor:pointer;font-weight:700;color:#5b35b5">📥 एक साथ कई प्रश्न जोड़ें (CSV / Excel से)</summary>
+                <p class="hint">हर पंक्ति एक प्रश्न: <b>विषय, टॉपिक, प्रश्न (हिंदी), Question (English), A, B, C, D, सही उत्तर (A-D या 1-4), अंक, कटौती, व्याख्या</b>। Excel से कॉपी करके सीधे चिपका सकते हैं, या CSV फ़ाइल चुनें। एक बार में कितने भी प्रश्न (अपने-आप 100-100 में बँटते हैं)।</p>
+                <input type="file" accept=".csv,.tsv,.txt" onchange="loadBulkFile(this)">
+                <textarea id="qbBulk" rows="5" placeholder="यहाँ चिपकाएँ..." style="margin-top:8px"></textarea>
+                <button class="btn small" onclick="importQuestions()"><i class="fas fa-file-import"></i> सारे प्रश्न जोड़ें</button> <button class="btn small gray" onclick="downloadSampleCsv()">नमूना CSV</button>
+            </details>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:14px"><input id="qbSearch" placeholder="प्रश्न / विषय खोजें" oninput="loadQuestions()"><button class="btn small gray" onclick="loadQuestions()">रिफ्रेश</button></div>
+            <p class="hint" id="qbCount"></p><div style="margin-bottom:6px"><button class="btn small gray" onclick="selAllQ(true)">सब चुनें</button> <button class="btn small gray" onclick="selAllQ(false)">चुनाव हटाएँ</button> <button class="btn small red" onclick="deleteSelectedQ()">🗑 चुने हुए हटाएँ</button></div><div id="qbList"></div>
+        </div>
+
+
+        <div class="card" id="cExams">
+            <h3><i class="fas fa-clipboard-check"></i> ऑनलाइन परीक्षा बनाएँ</h3>
+            <p class="hint">प्रश्न बैंक से प्रश्न चुनकर परीक्षा बनाएँ। प्रकाशित परीक्षा विद्यार्थी अपने खाते से दे सकेंगे।</p>
+            <label>परीक्षा का नाम</label><input id="exTitle" maxlength="120" placeholder="जैसे MP Police Mock Test 01">
+            <div class="row"><div><label>विषय</label><input id="exSubject" maxlength="80" placeholder="सामान्य ज्ञान"></div><div><label>समय (मिनट)</label><input id="exDuration" type="number" min="1" max="300" value="30"></div></div>
+            <label>विवरण</label><input id="exDesc" maxlength="500" placeholder="परीक्षा के बारे में जानकारी">
+            <div class="row"><div><label>प्रति प्रश्न अंक</label><input id="exMarks" type="number" min="0" max="10" step="0.25" value="1"></div><div><label>गलत उत्तर पर कटौती</label><input id="exNegative" type="number" min="0" max="10" step="0.25" value="0.25"></div></div>
+            <label>प्रश्न चुनें</label><input id="exQSearch" placeholder="प्रश्न / विषय खोजें" oninput="loadExamQuestionChoices()">
+            <div id="exQChoices" style="max-height:260px;overflow:auto;border:1px solid #ddd;border-radius:10px;padding:8px"></div>
+            <label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input id="exPublish" type="checkbox" style="width:auto"> बनाते ही विद्यार्थियों के लिए प्रकाशित करें</label>
+            <button class="btn" id="exSaveBtn" onclick="createExam()"><i class="fas fa-plus"></i> परीक्षा बनाएँ</button> <button class="btn gray" id="exCancelBtn" style="display:none" onclick="cancelExamEdit()">रद्द करें</button>
+            <h3 style="margin-top:22px">परीक्षा सूची</h3><div id="exList"></div>
+        </div>
+
+        <div class="card" id="cPay">
+            <button class="btn" onclick="toggleStudents()"><i class="fas fa-user-graduate"></i> विद्यार्थी / पेमेंट रिकॉर्ड</button>
+            <div id="stBox" style="display:none">
+                <p class="hint" id="stSummary" style="margin-top:10px"></p>
+                <div class="row" style="margin-top:8px">
+                    <input type="text" id="stQ" placeholder="🔍 नाम, मोबाइल, पैक या Payment ID से खोजें..." oninput="soon(renderStudents)">
+                    <select id="stF" onchange="renderStudents()" aria-label="स्थिति से छाँटें" style="margin-top:8px;padding:9px;border:2px solid #e3e6ea;border-radius:10px;font-size:16px"><option value="">सभी स्थिति</option><option value="paid">सिर्फ़ पेड</option><option value="pending">सिर्फ़ अधूरे</option><option value="refunded">सिर्फ़ रिफ़ंड / एक्सेस बंद</option></select>
+                    <div style="flex:0 0 auto;min-width:0"><button class="btn small gray" onclick="downloadCsv()"><i class="fas fa-download"></i> CSV / Excel</button></div>
+                </div>
+                <div id="stMonthly" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"></div>
+                <div class="tbl-wrap"><table class="tbl"><thead><tr><th>तारीख</th><th>नाम</th><th>मोबाइल</th><th>पैक</th><th>₹</th><th>ईमेल</th><th>स्थिति</th><th>Payment ID</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
+                <div id="stMore" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"></div>
+            </div>
+        </div>
+
+        <div class="card" id="cAcc">
+            <button class="btn" onclick="toggleAccts()"><i class="fas fa-id-card"></i> विद्यार्थी खाते (लॉगिन वाले)</button>
+            <div id="acBox" style="display:none">
+                <p class="hint" id="acSummary" style="margin-top:10px"></p>
+                <input type="text" id="acQ" placeholder="🔍 नाम या मोबाइल से खोजें..." oninput="soon(renderAccts)" style="margin-top:8px">
+                <div class="tbl-wrap"><table class="tbl"><thead><tr><th>बना</th><th>नाम</th><th>मोबाइल</th><th>ईमेल</th><th>आख़िरी लॉगिन</th><th>पैक</th><th></th></tr></thead><tbody id="acRows"></tbody></table></div>
+                <div id="acMore" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"></div>
+                <p class="hint">पासवर्ड भूलने पर "पासवर्ड रीसेट" दबाएँ, जो नया पासवर्ड दिखे वह विद्यार्थी को WhatsApp पर भेजें। वह लॉगिन करके अपना पासवर्ड बदल सकता है।</p>
+            </div>
+        </div>
+
+        <div class="card" id="cIns">
+            <button class="btn" onclick="toggleInsights()"><i class="fas fa-chart-line"></i> विज़िटर और सर्च (लोग क्या खोज रहे हैं)</button>
+            <div id="insBox" style="display:none">
+                <p class="hint" id="insViews" style="margin-top:10px"></p>
+                <div class="tbl-wrap"><table class="tbl"><thead><tr><th>सर्च शब्द</th><th>कितनी बार</th></tr></thead><tbody id="insRows"></tbody></table></div>
+                <p class="hint">जो शब्द ज़्यादा खोजे जा रहे हैं और जिनके नोट्स नहीं हैं, वही अगले नोट्स बनाने के लिए सबसे अच्छे विषय हैं।</p>
+            </div>
+        </div>
+
+        <div class="card" id="cCpn">
+            <button class="btn" onclick="toggleCoupons()"><i class="fas fa-ticket-alt"></i> कूपन कोड (डिस्काउंट)</button>
+            <div id="cpBox" style="display:none">
+                <p class="hint" style="margin-top:10px">ग्राहक पैक खरीदते समय कोड डालकर छूट पाता है। पूरी छूट (फ्री) नहीं दी जा सकती, कम से कम ₹1 चुकाना होगा (Razorpay का नियम)। कूपन तब गिना जाता है जब पेमेंट पूरा हो जाए।</p>
+                <label>कोड (अक्षर/अंक, 3-20)</label>
+                <input type="text" id="cpCode" placeholder="जैसे: DIWALI50" maxlength="20" autocapitalize="characters" style="text-transform:uppercase">
+                <div class="row">
+                    <div><label>छूट का प्रकार</label><select id="cpType"><option value="percent">प्रतिशत (%)</option><option value="flat">सीधे ₹ की छूट</option></select></div>
+                    <div><label>छूट की मात्रा</label><input type="number" id="cpValue" min="1" max="100000" placeholder="जैसे: 20"></div>
+                </div>
+                <div class="row">
+                    <div><label>कितनी बार चल सकता है (0 = असीमित)</label><input type="number" id="cpMax" min="0" value="0"></div>
+                    <div><label>आख़िरी तारीख (खाली = हमेशा)</label><input type="date" id="cpExp"></div>
+                </div>
+                <label>किन पैक पर चलेगा (कोई न चुनें = सभी पेड पैक)</label>
+                <div id="cpPacks"></div>
+                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" onclick="saveCoupon()"><i class="fas fa-save"></i> कूपन सेव करें</button><button class="btn small gray" onclick="clearCouponForm()">साफ़ करें</button></div>
+                <div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>कोड</th><th>छूट</th><th>पैक</th><th>उपयोग</th><th>आख़िरी तारीख</th><th>स्थिति</th><th></th></tr></thead><tbody id="cpRows"></tbody></table></div>
+            </div>
+        </div>
+
+        <div class="card" id="cSet">
+            <button class="btn" onclick="toggleSettings()"><i class="fas fa-cogs"></i> सेटिंग (चैनल कार्ड + रसीद की जानकारी)</button>
+            <div id="setBox" style="display:none">
+                <label>चैनल का लिंक (खाली छोड़ेंगे तो होमपेज पर कार्ड नहीं दिखेगा)</label>
+                <input type="url" id="setUrl" placeholder="https://whatsapp.com/channel/... या https://t.me/...">
+                <label>कार्ड का शीर्षक</label>
+                <input type="text" id="setLabel" placeholder="जैसे: नए नोट्स की सूचना पाएँ" maxlength="40">
+                <h4 style="margin:16px 0 4px">🧾 रसीद (Invoice) पर दिखने वाली जानकारी</h4>
+                <p class="hint">खाली छोड़ेंगे तो डिफ़ॉल्ट नाम और संपर्क दिखेगा। GSTIN सिर्फ़ तब भरें जब आप GST में रजिस्टर्ड हों।</p>
+                <label>आपका / संस्था का नाम</label>
+                <input type="text" id="setInvName" placeholder="जैसे: Study Zone - Krapansh Prajapati" maxlength="80">
+                <label>पता (वैकल्पिक)</label>
+                <input type="text" id="setInvAddr" placeholder="शहर, राज्य" maxlength="200">
+                <label>संपर्क (ईमेल / फ़ोन)</label>
+                <input type="text" id="setInvContact" placeholder="ईमेल · फ़ोन" maxlength="120">
+                <label>GSTIN (वैकल्पिक)</label>
+                <input type="text" id="setInvGst" placeholder="अगर GST नंबर है तो" maxlength="20">
+                <label>साइट का लोगो (होमपेज पर ऊपर "Study Zone" नाम के पास)</label>
+                <div id="setLogoBox"></div>
+                <div style="margin-top:12px"><button class="btn small" onclick="saveSettings()"><i class="fas fa-save"></i> सेव करें</button></div>
+            </div>
+        </div>
+
+        <div class="card" id="cSec">
+            <button class="btn" onclick="toggleSec()"><i class="fas fa-shield-halved"></i> सुरक्षा: पासवर्ड बदलें, गतिविधि लॉग</button>
+            <div id="secBox" style="display:none">
+                <label>पुराना एडमिन पासवर्ड</label>
+                <input type="password" id="secOld" autocomplete="current-password">
+                <label>नया पासवर्ड (कम से कम 10 अक्षर, अक्षर + अंक)</label>
+                <input type="password" id="secNew" autocomplete="new-password" maxlength="100">
+                <label>नया पासवर्ड दोबारा</label>
+                <input type="password" id="secNew2" autocomplete="new-password" maxlength="100">
+                <div style="margin-top:12px"><button class="btn small" onclick="changeAdminPw()"><i class="fas fa-key"></i> पासवर्ड बदलें</button>
+                <button class="btn small gray" style="margin-left:6px" onclick="logoutAll()"><i class="fas fa-right-from-bracket"></i> सभी डिवाइस से लॉगआउट</button></div>
+                <p class="hint">पासवर्ड बदलते ही बाकी सारे फ़ोन/कंप्यूटर से एडमिन अपने-आप लॉगआउट हो जाता है। यह पासवर्ड Netlify के ADMIN_PASSWORD से ऊपर चलता है। भूल जाएँ तो Netlify में ADMIN_FORCE_ENV = 1 जोड़कर Redeploy करें, तब पुराना ADMIN_PASSWORD फिर चलेगा।</p>
+                <h4 style="margin:14px 0 6px">एडमिन गतिविधि लॉग (आख़िरी 200)</h4>
+                <div class="tbl-wrap"><table class="tbl"><thead><tr><th>समय</th><th>काम</th><th>विवरण</th><th>IP</th></tr></thead><tbody id="auRows"></tbody></table></div>
+            </div>
+        </div>
+
+        <div class="card" id="cBook">
+            <h3>📐 फ़ॉर्मूला बुक → चैप्टर-वार फ़ोल्डर / ZIP / वेबसाइट</h3>
+            <p class="hint">अपनी पूरी बड़ी HTML बुक (जैसे <b>Maths_Formula_Booster_Complete_Fig.html</b>) यहाँ चुनें। पैनल अपने-आप हर अध्याय को अलग-अलग (<b>Hindi.html + English.html + formulas.json</b>) बाँट देता है। फिर आप (1) चैप्टर-वार <b>ZIP डाउनलोड</b> कर सकते हैं, या (2) सीधे वेबसाइट के किसी पैक में <b>सारे अध्याय एक साथ</b> जोड़ सकते हैं। बुक में नए अध्याय जुड़ने पर वही नई फ़ाइल दोबारा चुनें: <b>सिर्फ़ नए (और बदले हुए) अध्याय ही जुड़ेंगे, पुराने दोहराए नहीं जाएँगे।</b> पहले बनी चैप्टर-ZIP भी चुन सकते हैं।</p>
+            <label>1. बड़ी HTML बुक या चैप्टर-ZIP चुनें</label>
+            <input type="file" id="bkFile" accept=".html,.htm,.zip" onchange="bookLoad()">
+            <p class="hint" id="bkInfo"></p>
+            <label class="ck" id="bkAllW" style="display:none;margin-top:8px"><input type="checkbox" id="bkAll" checked onchange="bookAll(this.checked)"> <b>सब अध्याय चुनें</b> <span id="bkSelN" style="color:#888"></span></label>
+            <div id="bkList" style="max-height:260px;overflow:auto;font-size:.85rem;line-height:1.6"></div>
+            <div id="bkAct" style="display:none;margin-top:12px">
+                <button class="btn gray" id="bkZipBtn" onclick="bookZip()">📦 चैप्टर-वार ZIP डाउनलोड करें</button>
+                <h4 style="margin-top:16px">2. वेबसाइट पर जोड़ें</h4>
+                <label>किस पैक में</label><select id="bkPack" onchange="bookSecFill()"></select>
+                <label>कहाँ दिखे</label><select id="bkSec"></select>
+                <label class="ck"><input type="checkbox" id="bkUpd" checked> बदले हुए अध्याय भी अपडेट करें (नया डालकर पुराना हटेगा)</label>
+                <label class="ck"><input type="checkbox" id="bkDraft"> 🙈 ड्राफ्ट की तरह जोड़ें (विद्यार्थियों को अभी न दिखें)</label>
+                <div class="progress" id="bkBar"><div></div></div><p class="hint" id="bkLab"></p>
+                <button class="btn" id="bkUp" onclick="bookUpload()">⬆️ सारे अध्याय वेबसाइट पर जोड़ें</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                    <button class="btn gray small" onclick="bookShowAll()">👁 इस पैक के सब ड्राफ्ट अध्याय दिखाएँ</button>
+                    <button class="btn gray small" onclick="bookFixOrder()">🔢 अध्यायों का क्रम ठीक करें</button>
+                </div>
+                <p class="hint">हर अध्याय दो फ़ाइल बनता है: <b>हिंदी</b> और <b>English</b>। नाम &quot;Ch 01 – NUMBER SYSTEM (संख्या पद्धति) | हिंदी&quot; जैसा दिखेगा। अपलोड के बीच में पेज बंद न करें; बीच में रुक जाए तो वही फ़ाइल दोबारा चुनें, जो हो चुका है वह छोड़ दिया जाएगा।</p>
+            </div>
+        </div>
+        <div class="card" id="cBak">
+            <button class="btn gray" onclick="downloadBackup()"><i class="fas fa-download"></i> पूरा Backup डाउनलोड (JSON)</button>
+            <button class="btn gray" onclick="listAutoBackups()" style="margin-left:6px"><i class="fas fa-clock-rotate-left"></i> ऑटो-backup (आख़िरी 7 दिन)</button>
+            <button class="btn gray" onclick="testTelegram()" style="margin-left:6px"><i class="fab fa-telegram"></i> Telegram सूचना जाँचें</button>
+            <div id="autoBak" class="hint" style="margin-top:10px"></div>
+            <p class="hint" style="margin-top:8px">पैक, नोट्स की सूची, गिनती, ऑर्डर और विद्यार्थी सब एक फ़ाइल में। अपलोड की हुई PDF इसमें नहीं आतीं, उनकी कॉपी अपने पास रखें। हफ़्ते में एक बार backup लेना अच्छा रहेगा।</p>
+        </div>
+
+        
+        
+    </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="bulkbar" role="toolbar" aria-label="चुने हुए मटेरियल पर काम">
+    <b id="bulkN"></b>
+    <button class="btn red small" onclick="bulkRun('delete')"><i class="fas fa-trash"></i> डिलीट</button>
+    <button class="btn gray small" onclick="bulkRun('hide')">🙈 छिपाएँ</button>
+    <button class="btn gray small" onclick="bulkRun('show')">👁 दिखाएँ</button>
+    <select id="bulkTo" aria-label="दूसरे पैक में भेजें"></select>
+    <button class="btn small" onclick="bulkRun('move')">भेजें</button>
+    <select id="bulkSec" aria-label="जगह बदलें"></select>
+    <button class="btn small" onclick="bulkRun('section')">बदलें</button>
+    <button class="btn gray small" onclick="clearSel()">रद्द</button>
+</div>
+
+<script src="/booksplit.js"></script>
+<script>
+const CATS = {
+    'mp-exams': 'MP State Exams'
+};
+const SECTIONS = { pre: 'Pre Exam', mains: 'Mains Exam', syllabus: 'Syllabus (सिलेबस)', test: 'Test (टेस्ट)', pyq: 'PYQ (पिछले साल के प्रश्न)', video: 'वीडियो क्लास (YouTube लिंक)' };
+const hasMains = p => /वर्ग\s*[123]/.test((p && p.title) || '');
+const paperName = p => /police|पुलिस/i.test(p.title || '') ? 'पुलिस पेपर' : /patwari|पटवारी/i.test(p.title || '') ? 'पटवारी पेपर' : 'पेपर';
+const secLabel = (p, k) => (!hasMains(p) && (k === 'pre' || k === 'mains')) ? paperName(p) : SECTIONS[k];
+const secOpts = (p, sel) => Object.entries(SECTIONS).filter(([k]) => hasMains(p) || k !== 'mains').map(([k, v]) => `<option value="${k}" ${k === (sel === 'mains' && !hasMains(p) ? 'pre' : sel) ? 'selected' : ''}>${secLabel(p, k)}</option>`).join('');
+const ICONS = {
+    'fas fa-book': 'किताब', 'fas fa-crown': 'ताज', 'fas fa-bolt': 'बिजली', 'fas fa-users': 'लोग',
+    'fas fa-language': 'भाषा', 'fas fa-train': 'ट्रेन', 'fas fa-shield-alt': 'शील्ड / पुलिस',
+    'fas fa-gavel': 'कोर्ट', 'fas fa-chalkboard-teacher': 'टीचर', 'fas fa-file-contract': 'दस्तावेज़',
+    'fas fa-briefcase': 'ब्रीफ़केस', 'fas fa-piggy-bank': 'बैंक', 'fas fa-user-graduate': 'स्टूडेंट',
+    'fas fa-cogs': 'टेक्निकल', 'fas fa-hard-hat': 'हेलमेट', 'fas fa-laptop-code': 'टेस्ट / कंप्यूटर',
+    'fas fa-calculator': 'गणित', 'fas fa-globe': 'GK'
+};
+
+let token = localStorage.getItem('sz_admin_token') || '';
+let packs = [];
+let openId = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg, err) {
+    const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : '';
+    t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3500);
+}
+
+async function api(method, url, body) {
+    const res = await fetch(url, {
+        method, headers: Object.assign({ 'Authorization': 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}),
+        body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && url !== '/api/admin/login') { logout(true); throw new Error('दोबारा लॉगिन करें'); }
+    if (!res.ok) throw new Error(data.error || 'कुछ गड़बड़ हुई');
+    return data;
+}
+
+// ---------- लॉगिन ----------
+async function login() {
+    try {
+        const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
+        const d = await r.json();
+        if (!r.ok) return toast(d.error || 'लॉगिन नहीं हुआ', true);
+        token = d.token; localStorage.setItem('sz_admin_token', token);
+        $('pw').value = '';
+        start();
+    } catch (e) { toast('सर्वर से कनेक्ट नहीं हुआ', true); }
+}
+function logout(silent) {
+    token = ''; localStorage.removeItem('sz_admin_token');
+    $('app').style.display = 'none'; $('login').style.display = 'block';
+    if (!silent) toast('लॉगआउट हो गया');
+}
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+async function toggleSec() {
+    const b = $('secBox');
+    if (b.style.display !== 'none') { b.style.display = 'none'; return; }
+    b.style.display = 'block';
+    try {
+        const r = await api('GET', '/api/admin/audit');
+        $('auRows').innerHTML = (r.items || []).map(x => `<tr><td>${esc(new Date(x.t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }))}</td><td>${esc(x.a)}</td><td>${esc(x.d)}</td><td>${esc(x.ip)}</td></tr>`).join('') || '<tr><td colspan="4">अभी कोई रिकॉर्ड नहीं</td></tr>';
+    } catch (e) { toast(e.message, true); }
+}
+async function changeAdminPw() {
+    const o = $('secOld').value, n = $('secNew').value;
+    if (n !== $('secNew2').value) return toast('नया पासवर्ड दोनों बार एक जैसा लिखें', true);
+    try {
+        const d = await api('POST', '/api/admin/password', { oldPassword: o, newPassword: n });
+        token = d.token; localStorage.setItem('sz_admin_token', token);
+        $('secOld').value = $('secNew').value = $('secNew2').value = '';
+        toast('पासवर्ड बदल गया; बाकी सब डिवाइस लॉगआउट हो गए');
+        toggleSec(); toggleSec();
+    } catch (e) { toast(e.message, true); }
+}
+async function logoutAll() {
+    if (!confirm('बाकी सभी फ़ोन/कंप्यूटर से एडमिन लॉगआउट करें? (यह डिवाइस लॉगिन रहेगा)')) return;
+    try { const d = await api('POST', '/api/admin/logout-all'); token = d.token; localStorage.setItem('sz_admin_token', token); toast('सभी दूसरे डिवाइस लॉगआउट हो गए'); }
+    catch (e) { toast(e.message, true); }
+}
+
+async function toggleInsights() {
+    const b = $('insBox');
+    if (b.style.display !== 'none') { b.style.display = 'none'; return; }
+    b.style.display = 'block';
+    try {
+        const r = await api('GET', '/api/admin/insights');
+        const tot = (r.views || []).reduce((a, x) => a + x[1], 0);
+        $('insViews').textContent = 'पिछले ' + (r.views || []).length + ' दिन में विज़िट: ' + tot + (r.views && r.views.length ? ' · ' + r.views.slice(-7).map(x => x[0].slice(5) + ': ' + x[1]).join(' | ') : '');
+        $('insRows').innerHTML = (r.searches || []).map(x => `<tr><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('') || '<tr><td colspan="2">अभी कोई सर्च रिकॉर्ड नहीं</td></tr>';
+    } catch (e) { toast(e.message, true); }
+}
+async function toggleSettings() {
+    const b = $('setBox');
+    if (b.style.display !== 'none') { b.style.display = 'none'; return; }
+    b.style.display = 'block';
+    try { const s = await api('GET', '/api/admin/settings'); $('setUrl').value = s.channelUrl || ''; $('setLabel').value = s.channelLabel || ''; $('setInvName').value = s.invoiceName || ''; $('setInvAddr').value = s.invoiceAddress || ''; $('setInvContact').value = s.invoiceContact || ''; $('setInvGst').value = s.invoiceGstin || ''; $('setLogoBox').innerHTML = logoPickHtml(s.siteLogo || ''); }
+    catch (e) { toast(e.message, true); }
+}
+async function saveSettings() {
+    try { await api('PUT', '/api/admin/settings', { channelUrl: $('setUrl').value.trim(), channelLabel: $('setLabel').value.trim(), invoiceName: $('setInvName').value.trim(), invoiceAddress: $('setInvAddr').value.trim(), invoiceContact: $('setInvContact').value.trim(), invoiceGstin: $('setInvGst').value.trim(), siteLogo: ($('setLogoBox').querySelector('.f-logo') || {}).value || '' }); toast('सेटिंग सेव हो गई ✓'); }
+    catch (e) { toast(e.message, true); }
+}
+// ---------- कूपन कोड ----------
+let cpns = [];
+async function toggleCoupons() {
+    const b = $('cpBox');
+    if (b.style.display !== 'none') { b.style.display = 'none'; return; }
+    b.style.display = 'block'; renderCpPacks(); await loadCoupons();
+}
+async function loadCoupons() {
+    try { cpns = await api('GET', '/api/admin/coupons'); renderCoupons(); } catch (e) { toast(e.message, true); }
+}
+function renderCpPacks(sel) {
+    const pp = (packs || []).filter(p => Number(p.price) > 0);
+    $('cpPacks').innerHTML = pp.length ? pp.map(p => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" class="cpPk" value="${esc(p.id)}" ${sel && sel.includes(p.id) ? 'checked' : ''} style="width:auto;margin:0"> ${esc(p.title)} (₹${esc(p.price)})</label>`).join('') : '<p class="hint">अभी कोई पेड पैक नहीं है।</p>';
+}
+function cpState(c) {
+    if (c.active === false) return ['बंद', 'st-pending'];
+    if (c.expires && Date.parse(c.expires + 'T23:59:59+05:30') < Date.now()) return ['खत्म (तारीख)', 'st-pending'];
+    if (c.maxUses > 0 && (c.used || 0) >= c.maxUses) return ['खत्म (सीमा)', 'st-pending'];
+    return ['चालू ✔', 'st-paid'];
+}
+function renderCoupons() {
+    $('cpRows').innerHTML = cpns.map(c => {
+        const st = cpState(c), names = (c.packs || []).map(id => { const p = packs.find(x => x.id === id); return p ? p.title : id; });
+        return `<tr><td><b>${esc(c.code)}</b></td><td>${c.type === 'percent' ? esc(c.value) + '%' : '₹' + esc(c.value)}</td>
+        <td>${names.length ? esc(names.join(', ')) : 'सभी पेड पैक'}</td><td>${esc(c.used || 0)}${c.maxUses > 0 ? ' / ' + esc(c.maxUses) : ' (असीमित)'}</td>
+        <td>${esc(c.expires || 'हमेशा')}</td><td class="${st[1]}">${st[0]}</td>
+        <td><button class="btn small gray" onclick="editCoupon('${esc(c.code)}')">बदलें</button> <button class="btn small gray" onclick="setCouponActive('${esc(c.code)}', ${c.active === false})">${c.active === false ? 'चालू' : 'बंद'} करें</button> <button class="btn small red" onclick="delCoupon('${esc(c.code)}')">हटाएँ</button></td></tr>`;
+    }).join('') || '<tr><td colspan="7">अभी कोई कूपन नहीं बना</td></tr>';
+}
+function clearCouponForm() {
+    $('cpCode').value = ''; $('cpType').value = 'percent'; $('cpValue').value = ''; $('cpMax').value = '0'; $('cpExp').value = ''; renderCpPacks();
+}
+async function saveCoupon() {
+    const sel = [...document.querySelectorAll('.cpPk:checked')].map(x => x.value);
+    try {
+        await api('PUT', '/api/admin/coupons', { code: $('cpCode').value, type: $('cpType').value, value: $('cpValue').value, maxUses: $('cpMax').value, expires: $('cpExp').value, packs: sel, active: true });
+        toast('कूपन सेव हो गया ✓'); clearCouponForm(); await loadCoupons();
+    } catch (e) { toast(e.message, true); }
+}
+function editCoupon(code) {
+    const c = cpns.find(x => x.code === code); if (!c) return;
+    $('cpCode').value = c.code; $('cpType').value = c.type; $('cpValue').value = c.value; $('cpMax').value = c.maxUses || 0; $('cpExp').value = c.expires || '';
+    renderCpPacks(c.packs || []); $('cpCode').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function setCouponActive(code, on) {
+    const c = cpns.find(x => x.code === code); if (!c) return;
+    try { await api('PUT', '/api/admin/coupons', Object.assign({}, c, { active: on })); await loadCoupons(); } catch (e) { toast(e.message, true); }
+}
+async function delCoupon(code) {
+    if (!confirm('कूपन ' + code + ' हटाना है? (पुराने ऑर्डर पर असर नहीं पड़ेगा)')) return;
+    try { await api('DELETE', '/api/admin/coupons/' + encodeURIComponent(code)); await loadCoupons(); toast('कूपन हट गया'); } catch (e) { toast(e.message, true); }
+}
+// किसी भुगतान की रसीद नई टैब में (वहाँ से Print / PDF)
+async function adminInvoice(orderId) {
+    const w = window.open('', '_blank');
+    if (w) w.document.write('<p style="font-family:sans-serif;padding:20px">रसीद लोड हो रही है...</p>');
+    try {
+        const res = await fetch('/api/admin/orders/' + encodeURIComponent(orderId) + '/invoice', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (res.status === 401) { if (w) w.close(); logout(true); return; }
+        if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'रसीद नहीं बन पाई'); }
+        const url = URL.createObjectURL(new Blob([await res.text()], { type: 'text/html;charset=utf-8' }));
+        if (w) w.location.href = url; else window.location.href = url;
+    } catch (e) { if (w) w.close(); toast(e.message, true); }
+}
+async function downloadBackup() {
+    try {
+        const res = await fetch('/api/admin/backup', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (res.status === 401) { logout(true); return; }
+        if (!res.ok) throw new Error('Backup नहीं बन पाया');
+        const blob = await res.blob();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = 'study-zone-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
+        try { localStorage.setItem('sz_last_backup', String(Date.now())); } catch (e) {}
+        loadDash();
+        toast('Backup डाउनलोड हो गया ✓');
+    } catch (e) { toast(e.message, true); }
+}
+// ---------- v4.0: रोज़ का अपने-आप backup + Telegram जाँच ----------
+async function listAutoBackups() {
+    const box = $('autoBak');
+    try {
+        const d = await api('GET', '/api/admin/backups');
+        box.innerHTML = d.items.length
+            ? 'हर दिन सुबह अपने-आप बनता है, आख़िरी 7 रखे जाते हैं:<br>' + d.items.map(n => '<a href="#" onclick="dlAutoBackup(\'' + esc(n) + '\');return false;" style="margin-right:12px">⬇ ' + esc(n.replace('backup-', '').replace('.json', '')) + '</a>').join('')
+            : 'अभी कोई ऑटो-backup नहीं है। पहला backup अगली सुबह (5:30 बजे) बनेगा।';
+    } catch (e) { toast(e.message, true); }
+}
+async function dlAutoBackup(name) {
+    try {
+        const res = await fetch('/api/admin/backups/' + encodeURIComponent(name), { headers: { 'Authorization': 'Bearer ' + token } });
+        if (res.status === 401) { logout(true); return; }
+        if (!res.ok) throw new Error('Backup नहीं मिला');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob());
+        a.download = 'study-zone-' + name; a.click();
+    } catch (e) { toast(e.message, true); }
+}
+async function testTelegram() {
+    try { await api('POST', '/api/admin/notify-test'); toast('Telegram पर परीक्षण संदेश भेज दिया ✓'); }
+    catch (e) { toast(e.message, true); }
+}
+// ---------- v3.5: सारांश, आज के काम, जल्दी-जाएँ ----------
+function jump(card, boxId, fn) {
+    show(card);
+    const el = $(card); if (!el) return;
+    document.querySelectorAll('#qnav button').forEach(b => {
+        const target = (b.getAttribute('onclick') || '').match(/jump\('([^']+)'/);
+        b.classList.toggle('active', !!target && target[1] === card);
+        b.setAttribute('aria-current', target && target[1] === card ? 'location' : 'false');
+    });
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (boxId && $(boxId).style.display === 'none' && fn) fn();
+}
+function todayKey() { return new Date().toLocaleDateString('en-CA'); }
+function initChecklist() {
+    const key = 'sz_chk_' + todayKey();
+    try { Object.keys(localStorage).filter(k => k.startsWith('sz_chk_') && k !== key).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+    const upd = () => {
+        const all = document.querySelectorAll('#chk input[data-k]'); let n = 0;
+        all.forEach(i => { if (i.checked) n++; i.parentElement.classList.toggle('done', i.checked); });
+        $('chkNote').textContent = '(' + n + '/' + all.length + ' हो गए' + (n === all.length ? ' 🎉' : '') + ')';
+    };
+    document.querySelectorAll('#chk input[data-k]').forEach(i => {
+        i.checked = !!s[i.dataset.k];
+        i.onchange = () => { s[i.dataset.k] = i.checked; try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {} upd(); };
+    });
+    upd();
+}
+function backupAgo() {
+    let t = 0; try { t = Number(localStorage.getItem('sz_last_backup')) || 0; } catch (e) {}
+    if (!t) return { txt: 'कभी नहीं लिया', warn: true };
+    const d = Math.floor((Date.now() - t) / 86400000);
+    return { txt: d === 0 ? 'आज' : d + ' दिन पहले', warn: d > 7 };
+}
+async function loadDash() {
+    const tile = (n, l, c, sm) => `<div class="tile ${c || ''}"><b${sm ? ' style="font-size:1.05rem"' : ''}>${n}</b><span>${l}</span></div>`;
+    const mats = packs.reduce((a, p) => a + (p.materials || []).length, 0);
+    const bk = backupAgo();
+    let html = tile(packs.length, 'पैक · ' + mats + ' मटेरियल') + tile(bk.txt, 'आख़िरी backup' + (bk.warn ? ' - अब ले लें' : ''), bk.warn ? 'warn' : 'good', true);
+    try {
+        const r = await api('GET', '/api/admin/orders?limit=50&cursor=0'), items = r.items || [], today = todayKey();
+        const isToday = o => { const d = new Date(o.paidAt || o.createdAt); return !isNaN(d) && d.toLocaleDateString('en-CA') === today; };
+        const paidToday = items.filter(o => o.status === 'paid' && isToday(o));
+        const pending = items.filter(o => o.status !== 'paid' && o.status !== 'refunded').length;
+        html = tile(paidToday.length, 'आज की खरीद (₹' + paidToday.reduce((a, o) => a + (Number(o.amount) || 0), 0) + ')', paidToday.length ? 'good' : '') + tile(pending, 'अधूरे ऑर्डर (हाल के 50 में)', pending ? 'warn' : '') + html;
+    } catch (e) {}
+    try { const a = await api('GET', '/api/admin/students?limit=1&cursor=0'); html += tile(a.total || 0, 'विद्यार्थी खाते'); } catch (e) {}
+    $('dash').innerHTML = html;
+}
+async function start() {
+    let chk; try { chk = await api('GET', '/api/admin/check'); } catch (e) { return; }
+    $('login').style.display = 'none'; $('app').style.display = 'block';
+    $('warnBox').innerHTML = ((chk && chk.warnings) || []).map(w => `<div class="card" style="border-left:5px solid #e67e22;background:#fff8ee"><b>⚠️ सुरक्षा सुझाव</b><p class="hint" style="margin-top:6px">${esc(w)}</p></div>`).join('');
+    await refresh();
+    initChecklist();
+    show('home');
+    loadDash();
+}
+let stats = {};
+let orders = [], ordNext = 0, ordTotal = 0, ordBusy = false;
+async function toggleStudents() {
+    const b = $('stBox');
+    if (b.style.display === 'none') { b.style.display = 'block'; await loadStudents(false); } else b.style.display = 'none';
+}
+// रिकॉर्ड पेज-दर-पेज आते हैं (पहले 50 सबसे नए); more=true पर अगला पेज जुड़ता है
+async function loadStudents(more, limit) {
+    if (ordBusy) return false;
+    if (more && ordNext == null) return true;
+    ordBusy = true;
+    try {
+        if (!more) { orders = []; ordNext = 0; ordTotal = 0; }
+        const r = await api('GET', `/api/admin/orders?limit=${limit || 50}&cursor=${ordNext || 0}`);
+        const have = new Set(orders.map(o => o.orderId));
+        orders = orders.concat((r.items || []).filter(o => !have.has(o.orderId)));
+        ordTotal = r.total || 0; ordNext = r.next;
+        renderStudents();
+        return true;
+    } catch (e) { toast(e.message, true); return false; }
+    finally { ordBusy = false; }
+}
+async function loadAllOrders() {
+    while (ordNext != null) {
+        $('stSummary').textContent = `लोड हो रहा है... ${orders.length}/${ordTotal}`;
+        if (!(await loadStudents(true, 100))) return false;
+    }
+    return true;
+}
+const fmtDate = d => d ? new Date(d).toLocaleString('hi-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+function renderStudents() {
+    const q = ($('stQ').value || '').trim().toLowerCase();
+    const paid = orders.filter(o => o.status === 'paid');
+    const refunded = orders.filter(o => o.status === 'refunded').length;
+    const total = paid.reduce((a, o) => a + (Number(o.amount) || 0), 0);
+    const uniq = new Set(paid.map(o => o.phone)).size;
+    $('stSummary').textContent = `कुल पेमेंट: ${paid.length} · अलग विद्यार्थी: ${uniq} · कुल कमाई: ₹${total} · रिफ़ंड: ${refunded} · अधूरे ऑर्डर: ${orders.length - paid.length - refunded}` + (ordNext != null ? ` (अभी लोड: ${orders.length}/${ordTotal} — पूरे आँकड़े और खोज के लिए "सारा रिकॉर्ड लोड करें")` : '');
+    $('stMore').innerHTML = ordNext != null ? `<button class="btn small gray" onclick="loadStudents(true)">और दिखाएँ (${orders.length}/${ordTotal})</button><button class="btn small gray" onclick="loadAllOrders()">सारा रिकॉर्ड लोड करें</button>` : '';
+    const mon = {}; paid.forEach(o => { const d = new Date(o.paidAt || o.createdAt); if (isNaN(d)) return; const k = d.getFullYear() * 100 + d.getMonth(); (mon[k] = mon[k] || { d, n: 0, s: 0 }); mon[k].n++; mon[k].s += Number(o.amount) || 0; });
+    const mk = Object.keys(mon).sort((x, y) => y - x).slice(0, 6), mx = Math.max(1, ...mk.map(k => mon[k].s));
+    $('stMonthly').innerHTML = mk.map(k => `<div style="background:#f3ecfb;border-radius:12px;padding:8px 12px;min-width:110px"><small style="display:block;color:#5b35b5;font-weight:700">${mon[k].d.toLocaleDateString('hi-IN', { month: 'short', year: 'numeric' })}</small><b>₹${mon[k].s}</b> <small>· ${mon[k].n} बिक्री</small><div style="height:6px;border-radius:4px;margin-top:6px;width:${Math.max(6, Math.round(mon[k].s / mx * 100))}%;background:linear-gradient(90deg,#5b35b5,#c13fa8)"></div></div>`).join('');
+    const sf = ($('stF') && $('stF').value) || '';
+    const list = orders.filter(o => (!sf || (sf === 'pending' ? (o.status !== 'paid' && o.status !== 'refunded') : o.status === sf)) && (!q || [o.name, o.phone, o.packTitle, o.paymentId, o.orderId].join(' ').toLowerCase().includes(q)));
+    $('stRows').innerHTML = list.map(o => `<tr>
+        <td>${esc(fmtDate(o.paidAt || o.createdAt))}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td>
+        <td>${esc(o.packTitle)}</td><td>${esc(o.amount)}${o.coupon ? '<br><small>कूपन ' + esc(o.coupon) + (o.discount ? ' (−₹' + esc(o.discount) + ')' : '') + '</small>' : ''}</td>
+        <td>${esc(o.email || '')}</td>
+        <td class="${o.status === 'paid' ? 'st-paid' : 'st-pending'}">${o.status === 'paid' ? 'पेड ✔' : o.status === 'refunded' ? 'रिफ़ंड (एक्सेस बंद)' : 'अधूरा'}</td>
+        <td>${esc(o.paymentId || '')}</td>
+        <td>${o.status === 'paid' ? `<button class="btn small red" onclick="setAccess('${esc(o.orderId)}','revoke')">एक्सेस बंद</button>` : o.status === 'refunded' ? `<button class="btn small gray" onclick="setAccess('${esc(o.orderId)}','allow')">फिर चालू</button>` : ''}${(o.status === 'paid' || o.status === 'refunded') ? ` <button class="btn small gray" onclick="adminInvoice('${esc(o.orderId)}')">🧾 रसीद</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9">अभी कोई रिकॉर्ड नहीं</td></tr>';
+}
+let accts = [], acNext = 0, acTotal = 0, acBusy = false;
+async function toggleAccts() {
+    const b = $('acBox');
+    if (b.style.display === 'none') { b.style.display = 'block'; await loadAccts(false); } else b.style.display = 'none';
+}
+async function loadAccts(more, limit) {
+    if (acBusy) return false;
+    if (more && acNext == null) return true;
+    acBusy = true;
+    try {
+        if (!more) { accts = []; acNext = 0; acTotal = 0; }
+        const r = await api('GET', `/api/admin/students?limit=${limit || 50}&cursor=${acNext || 0}`);
+        const have = new Set(accts.map(s => s.phone));
+        accts = accts.concat((r.items || []).filter(s => !have.has(s.phone)));
+        acTotal = r.total || 0; acNext = r.next;
+        renderAccts();
+        return true;
+    } catch (e) { toast(e.message, true); return false; }
+    finally { acBusy = false; }
+}
+async function loadAllAccts() {
+    while (acNext != null) {
+        $('acSummary').textContent = `लोड हो रहा है... ${accts.length}/${acTotal}`;
+        if (!(await loadAccts(true, 100))) return false;
+    }
+    return true;
+}
+function renderAccts() {
+    const q = ($('acQ').value || '').trim().toLowerCase();
+    $('acSummary').textContent = `कुल खाते: ${acTotal || accts.length}` + (acNext != null ? ` (अभी लोड: ${accts.length} — सब में खोजने के लिए "सब लोड करें")` : '');
+    $('acMore').innerHTML = acNext != null ? `<button class="btn small gray" onclick="loadAccts(true)">और दिखाएँ (${accts.length}/${acTotal})</button><button class="btn small gray" onclick="loadAllAccts()">सब लोड करें</button>` : '';
+    $('acRows').innerHTML = accts.filter(s => !q || (s.name + ' ' + s.phone).toLowerCase().includes(q)).map(s => `<tr>
+        <td>${esc(fmtDate(s.createdAt))}</td><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td><td>${esc(fmtDate(s.lastLogin))}</td><td>${s.packs}</td>
+        <td><button class="btn small gray" onclick="resetPw('${esc(s.phone)}')">पासवर्ड रीसेट</button></td></tr>`).join('') || '<tr><td colspan="7">अभी कोई खाता नहीं</td></tr>';
+}
+async function resetPw(phone) {
+    if (!confirm(phone + ' का पासवर्ड रीसेट करें? पुराना पासवर्ड और सारे लॉगिन बंद हो जाएँगे।')) return;
+    try { const r = await api('POST', `/api/admin/students/${phone}/reset`); prompt('नया पासवर्ड (विद्यार्थी को भेजें):', r.password); }
+    catch (e) { toast(e.message, true); }
+}
+async function setAccess(oid, act) {
+    if (act === 'revoke' && !confirm('इस विद्यार्थी का एक्सेस बंद करें? (रिफ़ंड Razorpay से अलग करना होगा)')) return;
+    try { await api('POST', `/api/admin/orders/${oid}/${act}`); const o = orders.find(x => x.orderId === oid); if (o) o.status = act === 'revoke' ? 'refunded' : 'paid'; renderStudents(); toast(act === 'revoke' ? 'एक्सेस बंद हो गया' : 'एक्सेस फिर चालू'); }
+    catch (e) { toast(e.message, true); }
+}
+async function downloadCsv() {
+    if (ordNext != null && !(await loadAllOrders())) return;
+    // = + - @ से शुरू होने वाला टेक्स्ट Excel में फ़ॉर्मूला न बने
+    const q = c => '"' + String(c == null ? '' : c).replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"';
+    const rows = [['तारीख', 'नाम', 'मोबाइल', 'ईमेल', 'पैक', 'रकम', 'कूपन', 'छूट', 'स्थिति', 'Payment ID', 'Order ID']].concat(
+        orders.map(o => [o.paidAt || o.createdAt, o.name, o.phone, o.email || '', o.packTitle, o.amount, o.coupon || '', o.discount || '', o.status, o.paymentId || '', o.orderId]));
+    const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'study-zone-students.csv'; a.click();
+}
+async function moveMat(pid, mid, dir) {
+    try { await api('POST', `/api/admin/packs/${pid}/materials/${mid}/move`, { dir }); await refresh(); }
+    catch (e) { toast(e.message, true); }
+}
+async function refresh() {
+    packs = await api('GET', '/api/admin/packs');
+    try { stats = await api('GET', '/api/admin/stats'); } catch (e) { stats = {}; }
+    render();
+    setTimeout(() => { if (!uploading) fillAdd(); }, 0);
+}
+
+// ---------- फ़ॉर्म (नया / एडिट) ----------
+// ---------- लोगो चुनना (पैक और साइट दोनों के लिए) ----------
+function logoPickHtml(name) {
+    return `<div class="logo-pick" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 4px">
+        <img class="f-logo-prev" alt="" src="${name ? '/files/' + esc(name) : ''}" style="width:72px;height:72px;object-fit:contain;border:2px solid #e1e5ea;border-radius:16px;background:#fff;padding:4px;${name ? '' : 'display:none'}">
+        <div style="flex:1;min-width:200px">
+            <input type="file" class="f-logo-file" accept="image/png,image/jpeg,image/webp" onchange="pickLogo(this)" style="border:0;padding:0">
+            <input type="hidden" class="f-logo" value="${esc(name || '')}">
+            <button type="button" class="btn gray small" style="margin-top:6px" onclick="clearLogo(this)">लोगो हटाएँ</button>
+            <span class="f-logo-msg hint" style="margin-left:8px"></span>
+            <p class="hint">चौकोर (वर्गाकार) तस्वीर सबसे अच्छी दिखती है। PNG, JPG या WEBP। अपने-आप छोटी करके सेव होती है। खाली छोड़ें तो आइकन दिखेगा। फिर नीचे "सेव करें" दबाएँ।</p>
+        </div>
+    </div>`;
+}
+// तस्वीर को 320px के चौकोर कैनवास में (बिना कटे) बैठाकर छोटा PNG बनाना
+function resizeLogo(file) {
+    return new Promise((ok, no) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+            const make = size => new Promise(res => {
+                const c = document.createElement('canvas'); c.width = c.height = size;
+                const g = c.getContext('2d'), k = Math.min(size / img.width, size / img.height), w = img.width * k, h = img.height * k;
+                g.imageSmoothingQuality = 'high'; g.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+                c.toBlob(res, 'image/png');
+            });
+            make(320).then(b => b.size > 380 * 1024 ? make(224) : b).then(b => { URL.revokeObjectURL(url); ok(b); });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); no(new Error('यह तस्वीर पढ़ी नहीं जा सकी')); };
+        img.src = url;
+    });
+}
+async function pickLogo(input) {
+    const root = input.closest('.logo-pick'), msg = root.querySelector('.f-logo-msg'), f = input.files[0];
+    if (!f) return;
+    msg.textContent = 'अपलोड हो रही है…';
+    try {
+        const blob = await resizeLogo(f);
+        const res = await fetch('/api/admin/logo', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/octet-stream' }, body: blob });
+        if (res.status === 401) { logout(true); return; }
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || 'अपलोड नहीं हो पाई');
+        root.querySelector('.f-logo').value = d.name;
+        const prev = root.querySelector('.f-logo-prev'); prev.src = '/files/' + d.name; prev.style.display = '';
+        msg.textContent = 'तैयार ✓ अब "सेव करें" दबाएँ';
+    } catch (e) { msg.textContent = ''; input.value = ''; toast(e.message, true); }
+}
+function clearLogo(btn) {
+    const root = btn.closest('.logo-pick');
+    root.querySelector('.f-logo').value = ''; root.querySelector('.f-logo-file').value = '';
+    const prev = root.querySelector('.f-logo-prev'); prev.style.display = 'none'; prev.removeAttribute('src');
+    root.querySelector('.f-logo-msg').textContent = 'हटेगा, "सेव करें" दबाइए';
+}
+function packForm(p, saveFn, cancelFn) {
+    p = p || { category: 'mp-exams', icon: 'fas fa-book', title: '', description: '', badge: '', chips: [] };
+    return `
+    <div class="row">
+        <div><label>पैक का नाम *</label><input type="text" class="f-title" value="${esc(p.title)}" placeholder="जैसे: SSC CGL Complete Pack"></div>
+        <div><label>कैटेगरी (होमपेज पर कहाँ दिखे)</label>
+            <select class="f-cat">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${p.category === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    </div>
+    <label>कीमत (₹) — 0 या खाली = फ्री</label>
+    <input type="number" class="f-price" min="0" max="50000" step="1" value="${Number(p.price) > 0 ? Number(p.price) : ''}" placeholder="जैसे: 199">
+    <p class="hint">कीमत डालते ही यह पैक पेड हो जाता है: खरीदने पर ही नोट्स दिखेंगे।</p>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" class="f-banner" style="width:auto" ${p.banner ? 'checked' : ''}> 📢 होमपेज पर कोर्स बैनर दिखाएँ</label>
+    <details class="more"><summary>⚙️ और विकल्प (ज़रूरी नहीं)</summary>
+    <label>छोटा विवरण</label>
+    <input type="text" class="f-desc" value="${esc(p.description)}" placeholder="जैसे: Math, Reasoning, English, GK - All subjects">
+    <div class="row">
+        <div><label>कार्ड पर ऊपर का बैज</label><input type="text" class="f-badge" value="${esc(p.badge)}" placeholder="जैसे: SSC CGL"></div>
+        <div><label>आइकन</label>
+            <select class="f-icon">${Object.entries(ICONS).map(([k, v]) => `<option value="${k}" ${p.icon === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    </div>
+    <label>लोगो / तस्वीर (कार्ड और पॉपअप पर दिखेगी)</label>
+    ${logoPickHtml(p.logo)}
+    <label>टैग (कॉमा से अलग करें)</label>
+    <input type="text" class="f-chips" value="${esc((p.chips || []).join(', '))}" placeholder="जैसे: SSC CGL, Tier 1, Complete">
+    <p class="hint">ये टैग कार्ड पर दिखते हैं और सर्च में भी काम आते हैं।</p>
+    </details>
+    <div style="margin-top:14px;display:flex;gap:8px">
+        <button class="btn" onclick="${saveFn}"><i class="fas fa-save"></i> सेव करें</button>
+        <button class="btn gray" onclick="${cancelFn}">रद्द करें</button>
+    </div>`;
+}
+function readForm(root) {
+    return {
+        title: root.querySelector('.f-title').value, category: root.querySelector('.f-cat').value,
+        description: root.querySelector('.f-desc').value, badge: root.querySelector('.f-badge').value,
+        icon: root.querySelector('.f-icon').value, chips: root.querySelector('.f-chips').value,
+        price: root.querySelector('.f-price').value,
+        logo: root.querySelector('.f-logo').value,
+        banner: root.querySelector('.f-banner').checked
+    };
+}
+
+function toggleNew() {
+    const box = $('newForm');
+    if (box.style.display === 'block') { box.style.display = 'none'; return; }
+    box.innerHTML = '<hr style="margin:16px 0;border:none;border-top:2px solid #eef0f3">' + packForm(null, 'createPack()', 'toggleNew()');
+    box.style.display = 'block';
+}
+async function createPack() {
+    try {
+        const p = await api('POST', '/api/admin/packs', readForm($('newForm')));
+        $('newForm').style.display = 'none'; openId = p.id;
+        toast('पैक बन गया - अब इसमें PDF / लिंक जोड़ें');
+        await refresh();
+    } catch (e) { toast(e.message, true); }
+}
+
+// ---------- लिस्ट ----------
+function fmtSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+const isFm = m => m.kind === 'html' && /^Maths-Formula-Booster_/.test(m.originalName || '');
+function kindIcon(m) { if (isFm(m)) return 'fa-calculator'; return m.kind === 'pdf' ? 'fa-file-pdf' : m.kind === 'html' ? 'fa-laptop-code' : m.kind === 'link' ? 'fa-link' : 'fa-file'; }
+function kindName(m) { if (isFm(m)) return 'फ़ॉर्मूला (HTML)'; return m.kind === 'pdf' ? 'PDF' : m.kind === 'html' ? 'टेस्ट (HTML)' : m.kind === 'link' ? 'लिंक' : 'फ़ाइल'; }
+
+function packBody(p) {
+    const n = (p.materials || []).length;
+    return `
+    <div class="add-box" style="margin:0 0 14px">
+        <label style="margin-top:0">कीमत (₹) — 0 या खाली = फ्री</label>
+        <div style="display:flex;gap:8px;align-items:center">
+            <input type="number" id="pr-${p.id}" min="0" max="50000" step="1" value="${Number(p.price) > 0 ? Number(p.price) : ''}" placeholder="जैसे: 199" style="flex:1;min-width:0;padding:9px 12px;border:2px solid #e3e6ea;border-radius:10px;font-size:16px">
+            <button class="btn small" onclick="savePrice('${p.id}')"><i class="fas fa-save"></i> कीमत सेव करें</button>
+        </div>
+    </div>
+    <div id="mats-${p.id}">${n ? `<label class="selall"><input type="checkbox" onchange="selAll('${p.id}', this.checked)"> सब चुनें (${n})</label>` : ''}${n ? p.materials.map(m => `
+        <div class="mat">
+            <input type="checkbox" class="mchk" data-m="${m.id}" aria-label="चुनें" onchange="selOne('${p.id}','${m.id}',this.checked)">
+            <i class="fas ${kindIcon(m)} k"></i>
+            <div class="n">${esc(m.title)}${m.hidden ? ' <span style="background:#fff3cd;color:#7a5b00;border-radius:6px;padding:1px 7px;font-size:.7rem;font-weight:700">🙈 ड्राफ्ट</span>' : ''}<small>${SECTIONS[m.section] ? '[' + secLabel(p, m.section) + '] · ' : ''}${kindName(m)}${m.size ? ' · ' + fmtSize(m.size) : ''} · 👁 ${stats[m.id] || 0} बार खुला</small></div>
+            <a href="${m.kind === 'link' ? esc(m.url) : '/files/' + encodeURIComponent(m.file)}" target="_blank" rel="noopener">खोलें</a>
+            <button class="btn gray small" title="${m.hidden ? 'विद्यार्थियों को दिखाएँ' : 'विद्यार्थियों से छिपाएँ (ड्राफ्ट)'}" onclick="toggleHide('${p.id}','${m.id}')">${m.hidden ? '👁' : '🙈'}</button>
+            <button class="btn gray small" title="नाम / जगह बदलें" onclick="editMat('${m.id}')"><i class="fas fa-pen"></i></button>
+            <button class="btn gray small" title="ऊपर" onclick="moveMat('${p.id}','${m.id}','up')">↑</button>
+            <button class="btn gray small" title="नीचे" onclick="moveMat('${p.id}','${m.id}','down')">↓</button>
+            <button class="btn red small" title="डिलीट" onclick="delMat('${p.id}','${m.id}')"><i class="fas fa-trash"></i></button>
+        </div>
+        <div class="add-box link" id="em-${m.id}" style="display:none;margin:0 0 10px">
+            <label>नाम (विद्यार्थी को यही दिखेगा)</label>
+            <input type="text" id="emt-${m.id}" value="${esc(m.title)}">
+            <label>यह कहाँ दिखे?</label>
+            <select id="ems-${m.id}">${secOpts(p, m.section)}</select>
+            ${m.kind === 'link' ? `<label>लिंक</label><input type="url" id="emu-${m.id}" value="${esc(m.url)}">` : ''}
+            <div style="margin-top:12px;display:flex;gap:8px">
+                <button class="btn small" onclick="saveMat('${p.id}','${m.id}')"><i class="fas fa-save"></i> सेव करें</button>
+                <button class="btn gray small" onclick="editMat('${m.id}')">रद्द करें</button>
+            </div>
+        </div>`).join('') : '<p class="hint">अभी इस पैक में कुछ नहीं है।</p>'}</div>
+
+    <button class="btn" style="margin-top:12px" onclick="openAdd('${p.id}')">➕ इसमें notes डालें</button>
+
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn gray small" onclick="movePack('${p.id}','up')">↑ ऊपर</button>
+        <button class="btn gray small" onclick="movePack('${p.id}','down')">↓ नीचे</button>
+        <button class="btn gray small" onclick="editPack('${p.id}')"><i class="fas fa-edit"></i> पैक एडिट करें</button>
+        <button class="btn red small" onclick="delPack('${p.id}')"><i class="fas fa-trash"></i> पैक डिलीट करें</button>
+    </div>
+    <div id="edit-${p.id}" style="display:none;margin-top:14px"></div>
+    `;
+}
+
+function render() {
+    let html = '';
+    const q = ($('q') ? $('q').value : '').trim().toLowerCase();
+    const tot = packs.reduce((a, p) => a + (p.materials || []).length, 0), views = Object.values(stats).reduce((a, n) => a + n, 0);
+    html += `<p class="hint" style="margin:4px 0 0">कुल ${packs.length} पैक · ${tot} मटेरियल · 👁 ${views} बार खुले</p>`;
+    Object.entries(CATS).forEach(([cat, name]) => {
+        const list = packs.filter(p => p.category === cat && (!q || (p.title || '').toLowerCase().includes(q) || (p.materials || []).some(m => (m.title || '').toLowerCase().includes(q))));
+        html += `<h3 class="cat-title">${name} <span class="hint">(${list.length} पैक)</span></h3>`;
+        if (!list.length) html += '<p class="hint" style="margin-bottom:10px">कोई पैक नहीं</p>';
+        list.forEach(p => {
+            const n = (p.materials || []).length;
+            html += `
+            <div class="pack ${openId === p.id ? 'open' : ''}" id="pack-${p.id}">
+                <div class="pack-head" onclick="toggle('${p.id}')">
+                    <i class="${esc(p.icon)} ic"></i>
+                    <div class="t">${esc(p.title)}<small>${esc(p.description)}</small></div>
+                    ${Number(p.price) > 0 ? `<span class="badge" style="background:#fff3cd;color:#664d03">₹${Number(p.price)}</span>` : ''}
+                    <span class="badge">${n} मटेरियल</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="pack-body" id="pb-${p.id}">${openId === p.id ? packBody(p) : ''}</div>
+            </div>`;
+        });
+    });
+    $('list').innerHTML = html;
+}
+
+const VIEWS = ['cZipUp','home','qnav','cBook','cAdd','cCont','cQuestions','cExams','cPay','cAcc','cIns','cCpn','cSet','cSec','cBak','chk','dash'];
+function show(v) {
+    VIEWS.forEach(id => { const el = $(id); if (el) el.style.display = id === v ? (id === 'home' ? 'grid' : id === 'qnav' ? 'flex' : 'block') : 'none'; });
+    if (v === 'qnav' && $('cSec')) $('cSec').style.display = 'block';
+    $('list').style.display = v === 'cCont' ? 'block' : 'none';
+    $('back').style.display = v === 'home' ? 'none' : 'inline-block';
+    window.scrollTo(0, 0);
+}
+function openAdd(pid) { fillAdd(pid); show('cAdd'); }
+function fillAdd(pid) {
+    const sel = $('addSub'), cur = pid || sel.value;
+    sel.innerHTML = packs.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('');
+    if (packs.some(p => p.id === cur)) sel.value = cur;
+    addForm();
+}
+function addForm() {
+    const p = packs.find(x => x.id === $('addSub').value);
+    if (!p) { $('addBox').innerHTML = '<p class="hint">पहले "+ नया विषय" से एक विषय बनाएँ।</p>'; return; }
+    const i = p.id;
+    $('addBox').innerHTML = `
+        <label>2. PDF / फ़ाइल चुनें</label>
+        <input type="file" id="uf-${i}" multiple accept=".pdf,.html,.htm,.zip,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png">
+        <label>नाम (एक फ़ाइल के लिए, खाली भी चलेगा)</label>
+        <input type="text" id="ut-${i}">
+        <div class="progress" id="up-${i}"><div></div></div><p class="hint" id="ul-${i}"></p>
+        <button class="btn" id="ub-${i}" onclick="upload('${i}')">अपलोड करें</button>
+        <h4 style="margin-top:18px">▶️ वीडियो / Drive लिंक (कई एक साथ)</h4>
+        <textarea id="ml-${i}" rows="4" style="width:100%" placeholder="हर लाइन में एक:&#10;नाम | लिंक"></textarea>
+        <button class="btn" style="margin-top:10px" id="mb-${i}" onclick="addMany('${i}')">लिंक जोड़ें</button>
+        <details class="more"><summary>⚙️ कहाँ दिखे (ज़रूरी नहीं)</summary>
+            <label>फ़ाइल</label><select id="us-${i}">${secOpts(p, 'pre')}</select>
+            <label>Drive लिंक</label><select id="ls-${i}">${secOpts(p, 'pre')}</select>
+        </details>
+        <p class="hint">फ्री दिखाना हो तो नाम में डेमो, सैंपल या फ्री लिखें। पिछले साल के प्रश्न हों तो ऊपर "⚙️ कहाँ दिखे" खोलकर "PYQ" चुनें। YouTube लिंक अपने आप वीडियो में जाएगा।</p>
+        <p class="hint">हर फ़ाइल अधिकतम 5GB। Drive लिंक जोड़ने पर Drive में Share → "Anyone with the link" ज़रूर रखें, तभी विद्यार्थी खोल पाएँगे।</p>`;
+}
+
+async function addMany(pid) {
+    const box = $('ml-' + pid), btn = $('mb-' + pid), lines = box.value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (!lines.length) return toast('पहले लिंक paste करें', true);
+    const pk = packs.find(x => x.id === pid), have = new Set((pk.materials || []).map(m => m.url)), failed = [];
+    let ok = 0, n = (pk.materials || []).filter(m => m.kind === 'link').length;
+    btn.disabled = true; uploading++;
+    for (const line of lines) {
+        const k = line.search(/https?:\/\//);
+        if (k < 0) { failed.push(line); continue; }
+        const url = line.slice(k).trim(), yt = /youtu\.?be/.test(url);
+        if (have.has(url)) continue;
+        const title = line.slice(0, k).replace(/[|\-:\s]+$/, '') || (yt ? 'वीडियो ' : 'लिंक ') + (++n);
+        try { await api('POST', `/api/admin/packs/${pid}/link`, { title, url, section: yt ? 'video' : $('ls-' + pid).value }); have.add(url); ok++; }
+        catch (e) { failed.push(line); }
+    }
+    uploading--; btn.disabled = false; box.value = failed.join('\n');
+    toast(ok + ' लिंक जुड़े' + (failed.length ? ', ' + failed.length + ' नहीं जुड़े (बॉक्स में बचे हैं)' : ''), failed.length > 0);
+    if (!failed.length) await refresh(); else packs = await api('GET', '/api/admin/packs');
+}
+
+function toggle(id) {
+    const prev = openId;
+    openId = prev === id ? null : id;
+    clearSel();
+    // हल्का रखने के लिए: सिर्फ़ खुले पैक के मटेरियल/फ़ॉर्म बनते हैं, बाकी पैक खाली रहते हैं
+    if (prev) { const pb = $('pb-' + prev); if (pb) pb.innerHTML = ''; }
+    if (openId) { const p = packs.find(x => x.id === openId), pb = $('pb-' + openId); if (p && pb) pb.innerHTML = packBody(p); }
+    document.querySelectorAll('.pack').forEach(el => el.classList.toggle('open', el.id === 'pack-' + openId));
+}
+
+// ---------- कई मटेरियल एक साथ चुनना ----------
+let sel = new Set(), selPack = null;
+function clearSel() {
+    sel.clear(); selPack = null;
+    document.querySelectorAll('.mchk, .selall input').forEach(c => { c.checked = false; });
+    updBulk();
+}
+function selOne(pid, mid, on) {
+    if (selPack !== pid) sel.clear();
+    selPack = pid;
+    if (on) sel.add(mid); else sel.delete(mid);
+    const all = document.querySelector('#mats-' + pid + ' .selall input');
+    if (all) all.checked = document.querySelectorAll('#mats-' + pid + ' .mchk:checked').length === document.querySelectorAll('#mats-' + pid + ' .mchk').length;
+    updBulk();
+}
+function selAll(pid, on) {
+    sel.clear(); selPack = pid;
+    document.querySelectorAll('#mats-' + pid + ' .mchk').forEach(c => { c.checked = on; if (on) sel.add(c.dataset.m); });
+    updBulk();
+}
+function updBulk() {
+    const bar = $('bulkbar');
+    if (!bar) return;
+    if (!sel.size || !selPack) { bar.style.display = 'none'; return; }
+    bar.style.display = 'flex';
+    $('bulkN').textContent = sel.size + ' चुने';
+    if (bar.dataset.pk !== selPack) {
+        const p = packs.find(x => x.id === selPack);
+        bar.dataset.pk = selPack;
+        $('bulkTo').innerHTML = '<option value="">— दूसरे पैक में भेजें —</option>' + packs.filter(x => x.id !== selPack).map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join('');
+        $('bulkSec').innerHTML = '<option value="">— जगह (सेक्शन) बदलें —</option>' + (p ? secOpts(p, '').replace(/ selected/g, '') : '');
+    }
+}
+async function bulkRun(action) {
+    if (!sel.size || !selPack) return;
+    const body = { ids: Array.from(sel), action };
+    if (action === 'delete') {
+        if (!confirm(`चुने हुए ${sel.size} मटेरियल (और उनकी अपलोड की गई फ़ाइलें) हमेशा के लिए डिलीट हो जाएँगे। पक्का?`)) return;
+    } else if (action === 'move') {
+        body.toPack = $('bulkTo').value;
+        if (!body.toPack) return toast('पहले वह पैक चुनें जिसमें भेजना है', true);
+        const t = packs.find(x => x.id === body.toPack);
+        if (!confirm(`${sel.size} मटेरियल \"${t ? t.title : ''}\" में भेजें?`)) return;
+    } else if (action === 'hide' || action === 'show') {
+        /* कोई जाँच नहीं चाहिए */
+    } else {
+        body.section = $('bulkSec').value;
+        if (!body.section) return toast('पहले नई जगह (सेक्शन) चुनें', true);
+    }
+    try {
+        const r = await api('POST', `/api/admin/packs/${selPack}/bulk`, body);
+        toast((action === 'delete' ? 'डिलीट हुए: ' : action === 'move' ? 'दूसरे पैक में गए: ' : action === 'hide' ? 'विद्यार्थियों से छिपे (ड्राफ्ट): ' : action === 'show' ? 'अब विद्यार्थियों को दिखेंगे: ' : 'जगह बदली: ') + ((r && r.count) || sel.size) + ' ✓');
+        clearSel();
+        await refresh();
+    } catch (e) { toast(e.message, true); }
+}
+
+// ---------- एडिट / डिलीट ----------
+function editPack(id) {
+    const p = packs.find(x => x.id === id), box = $('edit-' + id);
+    box.innerHTML = '<hr style="margin:6px 0 12px;border:none;border-top:2px solid #eef0f3">' + packForm(p, `savePack('${id}')`, `$('edit-${id}').style.display='none'`);
+    box.style.display = 'block';
+}
+async function savePack(id) {
+    try { await api('PUT', '/api/admin/packs/' + id, readForm($('edit-' + id))); toast('सेव हो गया'); await refresh(); }
+    catch (e) { toast(e.message, true); }
+}
+async function savePrice(id) {
+    const p = packs.find(x => x.id === id), v = $('pr-' + id).value.trim();
+    const n = v === '' ? 0 : Number(v);
+    if (!Number.isInteger(n) || n < 0 || n > 50000) return toast('0 से 50000 तक पूरी संख्या डालें', true);
+    if (!confirm(n ? `"${p.title}" की कीमत ₹${n} करें?` : `"${p.title}" को फ्री करें? सभी नोट्स सबको खुल जाएँगे।`)) return;
+    try {
+        await api('PUT', '/api/admin/packs/' + id, { title: p.title, category: p.category, description: p.description, badge: p.badge, icon: p.icon, chips: p.chips, price: n });
+        toast('कीमत सेव हो गई ✓'); await refresh();
+    } catch (e) { toast(e.message, true); }
+}
+async function delPack(id) {
+    const p = packs.find(x => x.id === id);
+    if (!confirm(`"${p.title}" पैक और उसकी सारी अपलोड की हुई फ़ाइलें हमेशा के लिए डिलीट हो जाएँगी। पक्का?`)) return;
+    try { await api('DELETE', '/api/admin/packs/' + id); if (openId === id) openId = null; toast('पैक डिलीट हो गया'); await refresh(); }
+    catch (e) { toast(e.message, true); }
+}
+async function delMat(pid, mid) {
+    if (!confirm('इस मटेरियल को डिलीट करें?')) return;
+    try { await api('DELETE', `/api/admin/packs/${pid}/materials/${mid}`); toast('डिलीट हो गया'); await refresh(); }
+    catch (e) { toast(e.message, true); }
+}
+
+// ---------- लिंक जोड़ना ----------
+async function addLink(pid) {
+    const title = $('lt-' + pid).value.trim(), url = $('lu-' + pid).value.trim();
+    if (!title || !url) return toast('नाम और लिंक दोनों डालें', true);
+    const pk = packs.find(x => x.id === pid);
+    if (pk && (pk.materials || []).some(m => m.kind === 'link' && m.url === url) && !confirm('यह लिंक इस पैक में पहले से जुड़ा है। फिर भी जोड़ें?')) return;
+    try { await api('POST', `/api/admin/packs/${pid}/link`, { title, url, section: $('ls-' + pid).value }); toast('लिंक जुड़ गया ✓'); await refresh(); }
+    catch (e) { toast(e.message, true); }
+}
+
+// ---------- मटेरियल एडिट ----------
+function editMat(mid) { const b = $('em-' + mid); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
+async function toggleHide(pid, mid) {
+    const pk = packs.find(x => x.id === pid), m = pk && (pk.materials || []).find(x => x.id === mid);
+    if (!m) return;
+    try {
+        await api('PUT', `/api/admin/packs/${pid}/materials/${mid}`, { title: m.title, section: m.section, url: m.url, hidden: !m.hidden });
+        toast(m.hidden ? 'अब विद्यार्थियों को दिखेगा ✓' : 'ड्राफ्ट में गया: विद्यार्थियों को नहीं दिखेगा ✓');
+        await refresh();
+    } catch (e) { toast(e.message, true); }
+}
+async function saveMat(pid, mid) {
+    const body = { title: $('emt-' + mid).value.trim(), section: $('ems-' + mid).value };
+    if ($('emu-' + mid)) body.url = $('emu-' + mid).value.trim();
+    if (!body.title) return toast('नाम ज़रूरी है', true);
+    try { await api('PUT', `/api/admin/packs/${pid}/materials/${mid}`, body); toast('सेव हो गया ✓'); await refresh(); }
+    catch (e) { toast(e.message, true); }
+}
+async function movePack(id, dir) {
+    try { await api('POST', `/api/admin/packs/${id}/move`, { dir }); await refresh(); }
+    catch (e) { toast(e.message, true); }
+}
+
+// ---------- फ़ाइल अपलोड (5GB तक, 4MB chunks में, progress के साथ) ----------
+const MAX_MB = 5 * 1024;
+function putPart(name, i, total, blob, onProg) {
+    return new Promise((resolve, reject) => {
+        const x = new XMLHttpRequest();
+        x.open('POST', '/api/admin/upload-part');
+        x.setRequestHeader('Authorization', 'Bearer ' + token);
+        x.setRequestHeader('X-Name', name); x.setRequestHeader('X-Index', i); x.setRequestHeader('X-Total', total);
+        x.upload.onprogress = e => { if (e.lengthComputable) onProg(e.loaded); };
+        x.onload = () => {
+            if (x.status === 200) return resolve();
+            if (x.status === 401) { logout(true); return reject(new Error('दोबारा लॉगिन करें')); }
+            let d = {}; try { d = JSON.parse(x.responseText); } catch (e) {}
+            reject(new Error(d.error || 'अपलोड नहीं हुआ'));
+        };
+        x.onerror = () => reject(new Error('नेटवर्क में दिक्कत, फिर कोशिश करें'));
+        x.send(blob);
+    });
+}
+// ---------- एडमिन को अलग ऐप की तरह इंस्टॉल (Chrome) ----------
+let _admEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _admEvt = e; const b = $('admInstall'); if (b) b.style.display = ''; });
+window.addEventListener('appinstalled', () => { _admEvt = null; const b = $('admInstall'); if (b) b.style.display = 'none'; });
+async function admInstall() {
+    if (!_admEvt) return toast('Chrome के ⋮ मेन्यू में "ऐप इंस्टॉल करें" / "होम स्क्रीन पर जोड़ें" चुनें', true);
+    _admEvt.prompt(); try { await _admEvt.userChoice; } catch (e) {} _admEvt = null; $('admInstall').style.display = 'none';
+}
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+
+// ---------- छोटे सुधार (v4.5.9) ----------
+let _soonT = {};
+function soon(fn) { clearTimeout(_soonT[fn.name]); _soonT[fn.name] = setTimeout(fn, 180); }   // हर अक्षर पर नहीं, टाइप रुकने पर खोज
+function renderSoon() { soon(render); }
+let uploading = 0;
+window.addEventListener('beforeunload', e => { if (uploading) { e.preventDefault(); e.returnValue = ''; } });   // अपलोड के बीच पेज बंद करने पर चेतावनी
+
+async function upload(pid) {
+    const files = Array.from($('uf-' + pid).files);
+    if (!files.length) return toast('पहले फ़ाइल चुनें', true);
+    const big = files.find(f => f.size > MAX_MB * 1048576);
+    if (big) return toast(`"${big.name}" ${MAX_MB}MB से बड़ी है। इसे Google Drive में डालकर नीचे "लिंक जोड़ें" से जोड़ें।`, true);
+    const pk = packs.find(x => x.id === pid), have = (pk && pk.materials) || [];
+    const dups = files.filter(f => have.some(m => m.originalName === f.name && (!m.size || m.size === f.size)));
+    if (dups.length && !confirm('ये फ़ाइलें इस पैक में पहले से हैं:\n' + dups.map(f => '• ' + f.name).join('\n') + '\n\nफिर भी दोबारा अपलोड करें?')) return;
+    const btn = $('ub-' + pid), bar = $('up-' + pid), fill = bar.firstElementChild, lab = $('ul-' + pid);
+    btn.disabled = true; bar.style.display = 'block';
+    let ok = 0;
+    uploading++;
+    try {
+        for (let k = 0; k < files.length; k++) {
+            const f = files[k], base = f.name.replace(/\.[^.]+$/, '');
+            const title = files.length === 1 ? ($('ut-' + pid).value.trim() || base) : base;
+            lab.textContent = `अपलोड हो रही है (${k + 1}/${files.length}): ${f.name}`; fill.style.width = '0';
+            const st = await api('POST', `/api/admin/packs/${pid}/upload-start`, { filename: f.name, size: f.size });
+            let done = 0;
+            for (let i = 0; i < st.total; i++) {
+                const blob = f.slice(i * st.chunk, (i + 1) * st.chunk);
+                await putPart(st.name, i, st.total, blob, l => { fill.style.width = Math.round((done + l) / f.size * 100) + '%'; });
+                done += blob.size;
+            }
+            await api('POST', `/api/admin/packs/${pid}/upload-finish`, { name: st.name, total: st.total, filename: f.name, size: f.size, title, section: $('us-' + pid).value });
+            ok++;
+        }
+        toast(ok + ' फ़ाइल अपलोड हो गई ✓');
+    } catch (e) { toast(e.message + (ok ? ` (${ok} फ़ाइल हो चुकी हैं)` : ''), true); }
+    finally { uploading = Math.max(0, uploading - 1); await refresh(); }
+}
+
+
+// ---------- ZIP / फ़ोल्डर से अपलोड ----------
+const ZU_EXT = ['.pdf', '.html', '.htm', '.zip', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.jpg', '.jpeg', '.png'];
+let ZU = null;
+function zuPlan(items, rootName) {
+    const skipped = [], ok = [];
+    for (const it of items) {
+        const path = String(it.path).replace(/\\/g, '/').replace(/^\/+/, ''), segs = path.split('/');
+        if (segs.some(s => s.startsWith('.') || s.startsWith('~$') || s === '__MACOSX' || /^(thumbs\.db|desktop\.ini)$/i.test(s))) continue;
+        const ext = (path.match(/\.[^./]+$/) || [''])[0].toLowerCase();
+        if (!ZU_EXT.includes(ext)) { skipped.push(path + ' (टाइप अनुमति में नहीं)'); continue; }
+        if (!(it.size > 0)) { skipped.push(path + ' (खाली)'); continue; }
+        if (it.size > MAX_MB * 1048576) { skipped.push(path + ' (बहुत बड़ी)'); continue; }
+        ok.push({ ...it, path, segs });
+    }
+    if (ok.length && ok.every(x => x.segs.length > 1 && x.segs[0] === ok[0].segs[0])) ok.forEach(x => x.segs.shift()); // एक ही बाहरी फ़ोल्डर हो तो हटाओ
+    const groups = new Map();
+    for (const x of ok) {
+        const dirs = x.segs.slice(0, -1), name = x.segs[x.segs.length - 1], base = name.replace(/\.[^.]+$/, '');
+        const group = dirs.length ? dirs[0] : (rootName || 'फ़ाइलें');
+        x.name = name; x.group = group; x.titleEach = [...dirs.slice(1), base].join(' – '); x.titleOne = [...dirs, base].join(' – ');
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push(x);
+    }
+    const nat = (a, b) => a.path.localeCompare(b.path, 'hi', { numeric: true });
+    groups.forEach(v => v.sort(nat));
+    return { groups, skipped, count: ok.length };
+}
+function zuShow(plan, src) {
+    ZU = plan;
+    const g = [...plan.groups].map(([k, v]) => `• <b>${esc(k)}</b> — ${v.length} फ़ाइल`).join('<br>');
+    $('zuInfo').innerHTML = plan.count ? `${esc(src)}: कुल <b>${plan.count}</b> फ़ाइल, <b>${plan.groups.size}</b> फ़ोल्डर/समूह<br>${g}` + (plan.skipped.length ? `<br><span style="color:#b42318">छोड़ी जाएँगी (${plan.skipped.length}): ${plan.skipped.slice(0, 5).map(esc).join(', ')}${plan.skipped.length > 5 ? ' ...' : ''}</span>` : '') : 'कोई अपलोड-योग्य फ़ाइल नहीं मिली';
+    zuRender();
+}
+function zuRender() {
+    const box = $('zuMap'); if (!box) return;
+    if (!ZU || !$('zuSplit').checked) { box.innerHTML = ''; return; }
+    const opts = '<option value="">— ऊपर चुना हुआ पैक —</option>' + packs.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('');
+    box.innerHTML = [...ZU.groups].map(([k, v], i) => `<label>📁 ${esc(k)} (${v.length} फ़ाइल) → किस पैक में?</label><select id="zuG-${i}">${opts}</select>`).join('');
+}
+async function zuPickZip(inp) {
+    const f = inp.files[0]; if (!f) return;
+    try {
+        if (!window.DecompressionStream || !window.BookSplit) throw new Error('यह ब्राउज़र ZIP नहीं खोल सकता। Chrome (नया वर्ज़न) लें, या फ़ोल्डर चुनें।');
+        $('zuInfo').textContent = 'ZIP खोली जा रही है...';
+        const m = await BookSplit.zipRead(new Uint8Array(await f.arrayBuffer()), bkInflate);
+        zuShow(zuPlan([...m].map(([path, data]) => ({ path, size: data.length, blob: () => new Blob([data]) })), f.name.replace(/\.zip$/i, '')), f.name);
+    } catch (e) { ZU = null; $('zuInfo').textContent = ''; toast(e.message, true); }
+    $('zuDir').value = '';
+}
+function zuPickDir(inp) {
+    const fs = Array.from(inp.files); if (!fs.length) return;
+    zuShow(zuPlan(fs.map(f => ({ path: f.webkitRelativePath || f.name, size: f.size, blob: () => f })), ''), 'फ़ोल्डर'); $('zuZip').value = '';
+}
+function openZip() { $('zuPack').innerHTML = '<option value="">— पैक चुनें —</option>' + packs.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join(''); zuRender(); show('cZipUp'); }
+async function zuRun() {
+    if (!ZU || !ZU.count) return toast('पहले ZIP या फ़ोल्डर चुनें', true);
+    const sec = $('zuSec').value, draft = $('zuDraft').checked, split = $('zuSplit').checked, main = $('zuPack').value;
+    const plan = [...ZU.groups].map(([k, v], i) => [k, v, (split && $('zuG-' + i).value) || main]);
+    if (plan.some(x => !x[2])) return toast(split ? 'हर फ़ोल्डर के लिए पैक चुनें (या ऊपर मुख्य पैक चुनें)' : 'पहले ऊपर से पैक चुनें', true);
+    try { packs = await api('GET', '/api/admin/packs'); } catch (e) { return toast(e.message, true); }
+    const nm = id => ((packs.find(p => p.id === id) || {}).title) || '?', agg = {};
+    plan.forEach(([k, v, pid]) => agg[pid] = (agg[pid] || 0) + v.length);
+    if (!confirm(`${ZU.count} फ़ाइल जोड़ी जाएँगी:\n` + Object.entries(agg).map(([pid, n]) => `• "${nm(pid)}" में ${n} फ़ाइल`).join('\n') + `\n\n${draft ? 'ड्राफ्ट के रूप में (अभी विद्यार्थियों को नहीं दिखेंगी)' : 'सीधे विद्यार्थियों को दिखेंगी'}\n\nआगे बढ़ें?`)) return;
+    const btn = $('zuGo'), bar = $('zuBar'), fill = bar.firstElementChild, lab = $('zuLab');
+    btn.disabled = true; bar.style.display = 'block'; uploading++;
+    let done = 0, same = 0; const failed = [], have = {};
+    try {
+        for (const [gname, files, pid] of plan) {
+            if (!have[pid]) have[pid] = [...(((packs.find(p => p.id === pid) || {}).materials) || [])];
+            for (const it of files) {
+                if (have[pid].some(m => m.originalName === it.name && (!m.size || m.size === it.size))) { same++; continue; }
+                lab.textContent = `अपलोड हो रही है (${done + same + failed.length + 1}/${ZU.count}): ${nm(pid)} ← ${it.name}`; fill.style.width = Math.round((done + same + failed.length) / ZU.count * 100) + '%';
+                try {
+                    const blob = await it.blob(), st = await api('POST', `/api/admin/packs/${pid}/upload-start`, { filename: it.name, size: blob.size });
+                    for (let i = 0; i < st.total; i++) await putPart(st.name, i, st.total, blob.slice(i * st.chunk, (i + 1) * st.chunk), () => {});
+                    await api('POST', `/api/admin/packs/${pid}/upload-finish`, { name: st.name, total: st.total, filename: it.name, size: blob.size, title: it.titleOne || it.name.replace(/\.[^.]+$/, ''), section: sec, hidden: draft });
+                    have[pid].push({ originalName: it.name, size: it.size }); done++;
+                } catch (e) { failed.push(it.path + ' — ' + e.message); }
+            }
+        }
+        fill.style.width = '100%';
+        toast(`${done} फ़ाइल जुड़ गईं ✓` + (same ? ` · ${same} पहले से थीं (छोड़ी)` : '') + (failed.length ? ` · ${failed.length} में गड़बड़ी` : ''), !!failed.length);
+        if (failed.length) alert('ये फ़ाइलें नहीं जुड़ पाईं (दोबारा कोशिश करें):\n\n' + failed.slice(0, 15).join('\n'));
+    } catch (e) { toast(e.message + (done ? ` (${done} फ़ाइल हो चुकी हैं)` : ''), true); }
+    finally { uploading = Math.max(0, uploading - 1); btn.disabled = false; await refresh(); }
+}
+
+// ---------- फ़ॉर्मूला बुक: बड़ी HTML → चैप्टर-वार ZIP / वेबसाइट पर अपलोड ----------
+let BK = null;
+const bkDeflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+const bkInflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+function bookInit() {
+    $('bkPack').innerHTML = packs.length ? packs.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('') : '<option value="">पहले \"नया विषय\" से एक पैक बनाएँ</option>';
+    bookSecFill();
+}
+function bookSecFill() { const p = packs.find(x => x.id === $('bkPack').value); $('bkSec').innerHTML = p ? secOpts(p, 'pre') : ''; }
+async function bookLoad() {
+    const f = $('bkFile').files[0]; BK = null; $('bkList').innerHTML = ''; $('bkAct').style.display = 'none';
+    if (!f) return;
+    $('bkInfo').textContent = 'फ़ाइल पढ़ी जा रही है...';
+    try {
+        if (!window.BookSplit) throw new Error('booksplit.js लोड नहीं हुई, पेज रिफ्रेश करें');
+        if (/\.zip$/i.test(f.name)) {
+            if (!window.DecompressionStream) throw new Error('यह ब्राउज़र ZIP पढ़ नहीं सकता। Chrome (नया वर्ज़न) इस्तेमाल करें।');
+            BK = await BookSplit.bookFromZip(new Uint8Array(await f.arrayBuffer()), bkInflate); BK.fromZip = true;
+        } else BK = BookSplit.parseBook(await f.text());
+        BK.source = f.name;
+        if (!BK.chapters.length) { BK = null; throw new Error('इस फ़ाइल में कोई CHAPTER वाला पेज नहीं मिला'); }
+        const pg = BK.chapters.reduce((n, c) => n + c.hiPages.length + c.enPages.length, 0);
+        $('bkInfo').innerHTML = `✅ <b>${BK.chapters.length} अध्याय</b> मिले (${pg} पेज)` + (BK.warnings.length ? `<br><span style="color:#c0392b">⚠️ ${BK.warnings.map(esc).join('<br>⚠️ ')}</span>` : '');
+        $('bkList').innerHTML = BK.chapters.map((c, i) => `<label style="display:block;cursor:pointer"><input type="checkbox" class="bkc" data-i="${i}" checked onchange="bookSelN()"> ${BookSplit.pad(c.n)}. <b>${esc(c.nameEn)}</b> ${c.nameHi ? '(' + esc(c.nameHi) + ')' : ''} <span style="color:#888">— हिंदी ${c.hiPages.length ? '✓' : '✗'} · English ${c.enPages.length ? '✓' : '✗'}</span></label>`).join('');
+        $('bkAllW').style.display = 'flex'; $('bkAll').checked = true; bookSelN();
+        $('bkAct').style.display = 'block';
+        $('bkZipBtn').style.display = BK.fromZip ? 'none' : '';
+        bookInit();
+    } catch (e) { $('bkInfo').innerHTML = ''; toast(e.message, true); }
+}
+function bookAll(on) { document.querySelectorAll('.bkc').forEach(x => { x.checked = on; }); bookSelN(); }
+function bookSelN() {
+    const all = document.querySelectorAll('.bkc'), n = Array.from(all).filter(x => x.checked).length;
+    $('bkSelN').textContent = `(${n}/${all.length} चुने)`; $('bkAll').checked = n === all.length;
+}
+const bkChosen = () => new Set(Array.from(document.querySelectorAll('.bkc')).filter(x => x.checked).map(x => +x.dataset.i));
+async function bookFixOrder(quiet) {
+    const pid = $('bkPack').value; if (!pid) return toast('पहले पैक चुनें', true);
+    const fresh = await api('GET', '/api/admin/packs'), pk = fresh.find(x => x.id === pid); if (!pk) return;
+    const fm = (pk.materials || []).map(m => { const r = /^Maths-Formula-Booster_chapter-(\d+)_(Hindi|English)_/.exec(m.originalName || ''); return r ? { id: m.id, k: +r[1] * 2 + (r[2] === 'English' ? 1 : 0) } : null; }).filter(Boolean);
+    fm.sort((a, b) => a.k - b.k);
+    const have = new Set(fm.map(f => f.id)), cur = (pk.materials || []).filter(m => have.has(m.id)).map(m => m.id), want = fm.map(f => f.id);
+    if (JSON.stringify(cur) === JSON.stringify(want)) { if (!quiet) toast('क्रम पहले से सही है ✓'); return; }
+    await api('POST', `/api/admin/packs/${pid}/materials-order`, { ids: want });
+    if (!quiet) { toast('अध्याय क्रम में सज गए ✓'); await refresh(); }
+}
+async function bookShowAll() {
+    const pid = $('bkPack').value; if (!pid) return toast('पहले पैक चुनें', true);
+    try {
+        const fresh = await api('GET', '/api/admin/packs'), pk = fresh.find(x => x.id === pid);
+        const ids = ((pk && pk.materials) || []).filter(m => m.hidden && /^Maths-Formula-Booster_/.test(m.originalName || '')).map(m => m.id);
+        if (!ids.length) return toast('इस पैक में कोई ड्राफ्ट अध्याय नहीं है');
+        if (!confirm(`${ids.length} ड्राफ्ट अध्याय अब सब विद्यार्थियों को दिखने लगेंगे। पक्का?`)) return;
+        await api('POST', `/api/admin/packs/${pid}/bulk`, { action: 'show', ids });
+        toast(ids.length + ' अध्याय अब विद्यार्थियों को दिखेंगे ✓'); await refresh();
+    } catch (e) { toast(e.message, true); }
+}
+async function bookZip() {
+    if (!BK) return;
+    const btn = $('bkZipBtn'); btn.disabled = true; btn.textContent = 'ZIP बन रही है...';
+    try {
+        const files = BookSplit.projectFiles(BK, { source: BK.source });
+        const blob = await BookSplit.zipBuild(files, window.CompressionStream ? bkDeflate : null);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Maths-Formula-Booster.zip'; document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        toast(`ZIP तैयार: ${BK.chapters.length} अध्याय, ${(blob.size / 1048576).toFixed(1)} MB`);
+    } catch (e) { toast('ZIP नहीं बनी: ' + e.message, true); }
+    finally { btn.disabled = false; btn.textContent = '📦 चैप्टर-वार ZIP डाउनलोड करें'; }
+}
+async function bookUpload() {
+    if (!BK) return toast('पहले फ़ाइल चुनें', true);
+    const pid = $('bkPack').value; if (!pid) return toast('पहले पैक चुनें', true);
+    packs = await api('GET', '/api/admin/packs');
+    const pk = packs.find(x => x.id === pid); if (!pk) return toast('पैक नहीं मिला', true);
+    const have = pk.materials || [], jobs = [], upd = $('bkUpd').checked;
+    let same = 0;
+    const chosen = bkChosen();
+    if (!chosen.size) return toast('कम से कम एक अध्याय चुनें', true);
+    for (const [ci, c] of BK.chapters.entries()) for (const lang of ['hi', 'en']) {
+        if (!chosen.has(ci) || !(lang === 'hi' ? c.hiPages : c.enPages).length) continue;
+        const L = lang === 'hi' ? 'Hindi' : 'English', pre = `Maths-Formula-Booster_${c.key}_${L}_`, name = `${pre}${BookSplit.contentHash(c, lang)}.html`;
+        const old = have.find(m => (m.originalName || '').startsWith(pre));
+        if (old && old.originalName === name) { same++; continue; }      // सामग्री वही है: छोड़ दो
+        if (old && !upd) { same++; continue; }
+        const blob = new Blob([BookSplit.pageHtml(BK, c, lang, 'inline')], { type: 'text/html' });
+        jobs.push({ c, lang, blob, name, old, title: `Ch ${BookSplit.pad(c.n)} – ${c.nameEn}${c.nameHi ? ' (' + c.nameHi + ')' : ''} | ${lang === 'hi' ? 'हिंदी' : 'English'}` });
+    }
+    if (!jobs.length) return toast(`सब अध्याय पहले से इस पैक में हैं (${same} फ़ाइल), कुछ नया नहीं जोड़ना`);
+    const nNew = jobs.filter(j => !j.old).length;
+    if (!confirm(`"${pk.title}" में:\n• नई फ़ाइलें: ${nNew}\n• अपडेट होने वाली: ${jobs.length - nNew}\n• पहले जैसी (छोड़ी जाएँगी): ${same}\n\nआगे बढ़ें?`)) return;
+    const btn = $('bkUp'), bar = $('bkBar'), fill = bar.firstElementChild, lab = $('bkLab');
+    btn.disabled = true; bar.style.display = 'block'; uploading++;
+    let ok = 0;
+    try {
+        for (const j of jobs) {
+            lab.textContent = `अपलोड हो रही है (${ok + 1}/${jobs.length}): ${j.title}`; fill.style.width = Math.round(ok / jobs.length * 100) + '%';
+            const st = await api('POST', `/api/admin/packs/${pid}/upload-start`, { filename: j.name, size: j.blob.size });
+            for (let i = 0; i < st.total; i++) await putPart(st.name, i, st.total, j.blob.slice(i * st.chunk, (i + 1) * st.chunk), () => {});
+            await api('POST', `/api/admin/packs/${pid}/upload-finish`, { name: st.name, total: st.total, filename: j.name, size: j.blob.size, title: j.title, section: $('bkSec').value, hidden: $('bkDraft').checked || !!(j.old && j.old.hidden) });
+            if (j.old) await api('DELETE', `/api/admin/packs/${pid}/materials/${j.old.id}`).catch(() => {});
+            ok++;
+        }
+        fill.style.width = '100%'; lab.textContent = 'क्रम ठीक किया जा रहा है...';
+        await bookFixOrder(true).catch(() => {}); lab.textContent = '';
+        toast(`${ok} फ़ाइलें वेबसाइट पर जुड़ गईं ✓` + ($('bkDraft').checked ? ' (ड्राफ्ट: अभी विद्यार्थियों को नहीं दिखेंगी)' : ''));
+    } catch (e) { toast(e.message + (ok ? ` (${ok} फ़ाइलें हो चुकी हैं; वही फ़ाइल दोबारा चुनें, बाकी जुड़ जाएँगी)` : ''), true); }
+    finally { uploading = Math.max(0, uploading - 1); btn.disabled = false; await refresh(); }
+}
+
+function parseCsv(txt) {
+    const d = (txt.split('\n')[0] || '').includes('\t') ? '\t' : ',';
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < txt.length; i++) {
+        const c = txt[i];
+        if (q) { if (c === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+        else if (c === '"' && cur === '') q = true;
+        else if (c === d) { row.push(cur); cur = ''; }
+        else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+        else if (c !== '\r') cur += c;
+    }
+    row.push(cur); rows.push(row); return rows;
+}
+function loadBulkFile(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('qbBulk').value = String(r.result).replace(/^\uFEFF/, ''); toast('फ़ाइल लोड हुई — "सारे प्रश्न जोड़ें" दबाएँ'); }; r.readAsText(f, 'utf-8'); }
+function downloadText(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+function downloadSampleCsv() { downloadText('प्रश्न-नमूना.csv', 'विषय,टॉपिक,प्रश्न (हिंदी),Question (English),A,B,C,D,सही उत्तर,अंक,कटौती,व्याख्या\nसामान्य ज्ञान,संविधान,भारत की राजधानी क्या है?,What is the capital of India?,मुंबई,नई दिल्ली,कोलकाता,चेन्नई,B,1,0.25,नई दिल्ली भारत की राजधानी है\n'); }
+async function importQuestions() {
+    const txt = $('qbBulk').value.trim(); if (!txt) return toast('पहले प्रश्न चिपकाएँ या फ़ाइल चुनें', true);
+    let rows = parseCsv(txt).filter(r => r.some(c => c.trim()));
+    if (rows.length && /^(subject|विषय)$/i.test(rows[0][0].trim())) rows.shift();
+    const qs = [], bad = [];
+    rows.forEach((r, n) => {
+        const [subject, topic, hi, en, A, B, C, D, ans, marks, neg, exp] = r.map(x => (x || '').trim());
+        const a = /^[A-Da-d]$/.test(ans) ? 'abcd'.indexOf(ans.toLowerCase()) : Number(ans) - 1;
+        if (!(hi || en) || !A || !B || !C || !D || !(a >= 0 && a < 4)) { bad.push(n + 1); return; }
+        qs.push({ subject: subject || 'सामान्य', topic, questionHi: hi, questionEn: en, options: [A, B, C, D], answer: a, marks: marks === '' ? 1 : Number(marks), negative: neg === '' ? 0 : Number(neg), explanationHi: exp });
+    });
+    if (bad.length) return toast('इन पंक्तियों में कमी (प्रश्न/चारों विकल्प/सही उत्तर): ' + bad.slice(0, 15).join(', ') + ' — सुधारकर फिर डालें। कुछ भी जोड़ा नहीं गया।', true);
+    if (!qs.length) return toast('कोई प्रश्न नहीं मिला', true);
+    try {
+        for (let i = 0; i < qs.length; i += 100) await api('POST', '/api/admin/questions', { questions: qs.slice(i, i + 100) });
+        toast(qs.length + ' प्रश्न जुड़ गए ✓'); $('qbBulk').value = ''; await loadQuestions();
+    } catch (e) { toast(e.message + ' (शायद कुछ प्रश्न जुड़ चुके हों; सूची देखें)', true); }
+}
+function selAllQ(on) { document.querySelectorAll('.qb-sel').forEach(c => c.checked = on); }
+async function deleteSelectedQ() {
+    const ids = Array.from(document.querySelectorAll('.qb-sel:checked')).map(c => c.value);
+    if (!ids.length) return toast('पहले प्रश्न चुनें', true);
+    if (!confirm(ids.length + ' प्रश्न हटाएँ? (जो परीक्षाओं में लगे हैं, वहाँ से भी गायब हो जाएँगे)')) return;
+    let ok = 0; try { for (const id of ids) { await api('DELETE', '/api/admin/questions/' + encodeURIComponent(id)); ok++; } toast(ok + ' प्रश्न हटे'); } catch (e) { toast(ok + ' हटे, फिर रुक गया: ' + e.message, true); }
+    await loadQuestions();
+}
+let editQ = null, qbCache = [];
+function editQuestion(i) {
+    const q = qbCache[i]; if (!q) return;
+    if ((q.options || []).length !== 4) return toast('इस प्रश्न में 4 से अलग विकल्प हैं; यहाँ बदलाव सिर्फ़ 4 विकल्प वाले प्रश्नों का है', true);
+    editQ = q;
+    $('qbSubject').value = q.subject || ''; $('qbTopic').value = q.topic || ''; $('qbHi').value = q.questionHi || ''; $('qbEn').value = q.questionEn || '';
+    ['A','B','C','D'].forEach((k, n) => $('qb' + k).value = q.options[n]);
+    $('qbAnswer').value = String(q.answer); $('qbMarks').value = q.marks; $('qbNegative').value = q.negative; $('qbExplain').value = q.explanationHi || '';
+    $('qbSaveBtn').innerHTML = '<i class="fas fa-save"></i> बदलाव सेव करें'; $('qbCancelBtn').style.display = 'inline-block';
+    $('qbSubject').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('प्रश्न बदलने के लिए तैयार — ऊपर बदलें और सेव करें');
+}
+function cancelQEdit() {
+    editQ = null; ['qbHi','qbEn','qbA','qbB','qbC','qbD','qbExplain'].forEach(id => $(id).value = '');
+    $('qbSaveBtn').innerHTML = '<i class="fas fa-save"></i> प्रश्न सेव करें'; $('qbCancelBtn').style.display = 'none';
+}
+async function saveQuestion() {
+    const options = ['A','B','C','D'].map(k => $('qb' + k).value.trim());
+    if (!$('qbSubject').value.trim()) return toast('पहले विषय भरें', true);
+    if (!$('qbHi').value.trim() && !$('qbEn').value.trim()) return toast('प्रश्न हिंदी या English में लिखें', true);
+    if (options.some(v => !v)) return toast('चारों विकल्प A, B, C और D भरें', true);
+    if (Number($('qbMarks').value) < 0 || Number($('qbNegative').value) < 0) return toast('अंक 0 या उससे अधिक रखें', true);
+    try {
+        const r = await api('POST', '/api/admin/questions', { subject: $('qbSubject').value, topic: $('qbTopic').value, questionHi: $('qbHi').value, questionEn: $('qbEn').value, options, answer: Number($('qbAnswer').value), marks: Number($('qbMarks').value), negative: Number($('qbNegative').value), explanationHi: $('qbExplain').value, explanationEn: editQ ? editQ.explanationEn : '', id: editQ ? editQ.id : undefined });
+        toast(editQ ? 'प्रश्न बदल गया ✓' : 'प्रश्न सेव हो गया ✓'); cancelQEdit(); await loadQuestions();
+    } catch (e) { toast(e.message, true); }
+}
+async function loadQuestions() {
+    if (!token) return;
+    try {
+        const d = await api('GET', '/api/admin/questions?q=' + encodeURIComponent($('qbSearch')?.value || ''));
+        qbCache = d.questions; $('qbCount').textContent = 'कुल प्रश्न: ' + d.total + (d.total > d.questions.length ? ' (पहले ' + d.questions.length + ' दिख रहे हैं — खोज से सीमित करें)' : '');
+        $('qbList').innerHTML = d.questions.map((q, i) => `<div class="item" style="padding:10px;border-top:1px solid #ddd"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" class="qb-sel" value="${esc(q.id)}" style="width:auto;margin-top:5px"><b>${i+1}. ${esc(q.questionHi || q.questionEn)}</b></label><small style="display:block">${esc(q.subject)} · ${esc(q.topic)} · सही उत्तर: ${'ABCD'[q.answer] || '-'}</small><button class="btn small gray" onclick="editQuestion(${i})">✏️ बदलें</button> <button class="btn small gray" onclick="deleteQuestion('${q.id}')">हटाएँ</button></div>`).join('') || '<p class="hint">अभी कोई प्रश्न नहीं है।</p>';
+    } catch (e) { toast(e.message, true); }
+}
+async function deleteQuestion(id) { if (!confirm('क्या यह प्रश्न हटाना चाहते हैं?')) return; try { await api('DELETE', '/api/admin/questions/' + encodeURIComponent(id)); toast('प्रश्न हटा दिया गया'); await loadQuestions(); } catch (e) { toast(e.message, true); } }
+
+
+let examQuestionsCache = [], examPreSel = null, examEditId = null, examCache = [];
+async function loadExamQuestionChoices() {
+    try {
+        const selected = new Set(Array.from(document.querySelectorAll('.ex-q:checked')).map(x=>x.value)); if (examPreSel) { examPreSel.forEach(v => selected.add(v)); examPreSel = null; }
+        const d = await api('GET', '/api/admin/questions?q=' + encodeURIComponent($('exQSearch')?.value || ''));
+        examQuestionsCache = d.questions || [];
+        $('exQChoices').innerHTML = examQuestionsCache.map(q => `<label style="display:flex;gap:8px;align-items:flex-start;padding:6px;border-bottom:1px solid #eee"><input type="checkbox" class="ex-q" value="${esc(q.id)}" ${selected.has(q.id)?'checked':''} style="width:auto;margin-top:4px"><span>${esc(q.questionHi || q.questionEn)}<small style="display:block;color:#777">${esc(q.subject)} · ${esc(q.topic)}</small></span></label>`).join('') || '<p class="hint">पहले प्रश्न बैंक में प्रश्न जोड़ें।</p>';
+    } catch (e) { toast(e.message, true); }
+}
+async function editExam(id) {
+    const e = examCache.find(x => x.id === id); if (!e) return;
+    examEditId = id; examPreSel = new Set(e.questionIds); $('exQSearch').value = '';
+    await loadExamQuestionChoices();
+    $('exTitle').value = e.title; $('exSubject').value = e.subject || ''; $('exDesc').value = e.description || ''; $('exDuration').value = e.duration; $('exMarks').value = e.marks; $('exNegative').value = e.negative; $('exPublish').checked = !!e.published;
+    $('exSaveBtn').innerHTML = '<i class="fas fa-save"></i> बदलाव सेव करें'; $('exCancelBtn').style.display = 'inline-block';
+    $('exTitle').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('परीक्षा बदलने के लिए तैयार');
+}
+function cancelExamEdit() {
+    examEditId = null; examPreSel = null; ['exTitle','exSubject','exDesc'].forEach(id => $(id).value = '');
+    document.querySelectorAll('.ex-q').forEach(c => c.checked = false);
+    $('exSaveBtn').innerHTML = '<i class="fas fa-plus"></i> परीक्षा बनाएँ'; $('exCancelBtn').style.display = 'none';
+}
+async function dupExam(id) {
+    const e = examCache.find(x => x.id === id); if (!e) return;
+    try { await api('POST', '/api/admin/exams', { title: e.title + ' (नकल)', subject: e.subject, description: e.description, duration: e.duration, marks: e.marks, negative: e.negative, questionIds: e.questionIds, published: false }); toast('नकल बन गई (ड्राफ्ट) — "बदलें" से नाम सुधारें'); await loadExams(); } catch (er) { toast(er.message, true); }
+}
+const resCache = {};
+function resultsCsv(id) {
+    const d = resCache[id]; if (!d) return; const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    downloadText('नतीजे.csv', 'रैंक,नाम,मोबाइल,अंक,समय (मि:से),तारीख\n' + d.items.map((x, n) => [n + 1, x.name, x.phone, x.score, Math.floor(x.used / 60) + ':' + String(x.used % 60).padStart(2, '0'), new Date(x.at).toLocaleString('hi-IN')].map(q).join(',')).join('\n'));
+}
+async function showExamResults(id) {
+    const box = $('exRes-' + id); if (!box) return;
+    if (box.dataset.open === '1') { box.style.display = 'none'; box.dataset.open = ''; return; }
+    box.style.display = 'block'; box.dataset.open = '1'; box.innerHTML = '<p class="hint">लोड हो रहा है...</p>';
+    try {
+        const d = await api('GET', '/api/admin/exams/' + encodeURIComponent(id) + '/results'); resCache[id] = d;
+        box.innerHTML = d.total ? `<p class="hint">जमा हुए प्रयास: <b>${d.total}</b> · औसत अंक: <b>${d.avg}</b> · सबसे ज़्यादा: <b>${d.top}</b> <button class="btn small gray" onclick="resultsCsv('${id}')">⬇ CSV</button></p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>नाम</th><th>मोबाइल</th><th>अंक</th><th>समय</th><th>तारीख</th></tr></thead><tbody>${d.items.map((x, n) => `<tr><td>${n + 1}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td><b>${esc(x.score)}</b></td><td>${Math.floor(x.used / 60)}:${String(x.used % 60).padStart(2, '0')}</td><td>${esc(fmtDate(x.at))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">अभी किसी ने यह परीक्षा जमा नहीं की है।</p>';
+    } catch (e) { box.innerHTML = ''; toast(e.message, true); }
+}
+async function createExam() {
+    const questionIds = Array.from(document.querySelectorAll('.ex-q:checked')).map(x => x.value);
+    if (!$('exTitle').value.trim()) return toast('परीक्षा का नाम लिखें', true);
+    if (!questionIds.length) return toast('कम-से-कम एक प्रश्न चुनें', true);
+    if (!Number.isFinite(Number($('exDuration').value)) || Number($('exDuration').value) < 1 || Number($('exDuration').value) > 300) return toast('परीक्षा का समय 1 से 300 मिनट रखें', true);
+    try {
+        const body = { title:$('exTitle').value, subject:$('exSubject').value, description:$('exDesc').value, duration:Number($('exDuration').value), marks:Number($('exMarks').value), negative:Number($('exNegative').value), questionIds, published:$('exPublish').checked };
+        if (examEditId) await api('PUT', '/api/admin/exams/' + encodeURIComponent(examEditId), body); else await api('POST', '/api/admin/exams', body);
+        toast(examEditId ? 'परीक्षा बदल गई ✓' : 'परीक्षा बन गई ✓'); cancelExamEdit(); await loadExams();
+    } catch(e) { toast(e.message, true); }
+}
+async function loadExams() {
+    if (!token) return;
+    try {
+        const d = await api('GET','/api/admin/exams');
+        examCache = d.exams || []; $('exList').innerHTML = (d.exams || []).map(e => `<div class="item" style="padding:10px;border-top:1px solid #ddd"><b>${esc(e.title)}</b><small style="display:block">${esc(e.subject)} · ${e.questionIds.length} प्रश्न · ${e.duration} मिनट · ${e.published?'प्रकाशित':'ड्राफ्ट'}</small><button class="btn small gray" onclick="toggleExam('${e.id}',${!e.published})">${e.published?'Unpublish':'Publish'}</button> <button class="btn small gray" onclick="editExam('${e.id}')">✏️ बदलें</button> <button class="btn small gray" onclick="dupExam('${e.id}')">📄 नकल</button> <button class="btn small gray" onclick="showExamResults('${e.id}')">📊 नतीजे</button> <button class="btn small gray" onclick="removeExam('${e.id}')">हटाएँ</button><div id="exRes-${e.id}" style="display:none;margin-top:8px"></div></div>`).join('') || '<p class="hint">अभी कोई परीक्षा नहीं बनी है।</p>';
+    } catch(e) { toast(e.message,true); }
+}
+async function toggleExam(id,published) { try { await api('PUT','/api/admin/exams/'+encodeURIComponent(id),{published}); await loadExams(); } catch(e){toast(e.message,true);} }
+async function removeExam(id) { if(!confirm('क्या परीक्षा हटानी है?')) return; try { await api('DELETE','/api/admin/exams/'+encodeURIComponent(id)); await loadExams(); } catch(e){toast(e.message,true);} }
+
+if (token) start();
+// 45 मिनट कोई गतिविधि न हो तो अपने-आप लॉगआउट (खोया हुआ फ़ोन/खुला कंप्यूटर सुरक्षित रहे)
+let idleT; const idleBump = () => { clearTimeout(idleT); if (token) idleT = setTimeout(() => { if (token) { logout(true); toast('निष्क्रिय रहने से लॉगआउट हो गया', true); } }, 45 * 60 * 1000); };
+['click', 'keydown', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, idleBump, { passive: true })); idleBump();
+</script>
+</body>
+</html>

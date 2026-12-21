@@ -1,0 +1,49 @@
+{
+  "name": "Study Zone - MP State Exams Notes",
+  "short_name": "Study Zone",
+  "description": "MP Teacher, Police और Patwari के नोट्स, सिलेबस और टेस्ट सीरीज़",
+  "lang": "hi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#d63384",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "आज का क्विज़",
+      "short_name": "क्विज़",
+      "url": "/#quiz"
+    },
+    {
+      "name": "PYQ",
+      "short_name": "PYQ",
+      "url": "/#pyq"
+    },
+    {
+      "name": "ऑनलाइन परीक्षा",
+      "short_name": "परीक्षा",
+      "url": "/online-exam.html"
+    }
+  ],
+  "id": "/",
+  "scope": "/"
+}

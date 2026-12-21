@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>टेस्ट - Study Zone</title>
+<style>
+html,body{margin:0;height:100%;background:#fff}
+iframe{display:block;width:100%;height:100%;border:0}
+#err{padding:24px;text-align:center;font-family:sans-serif;color:#b00020}
+</style>
+<meta name="theme-color" content="#d63384">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<script>
+(function () {
+    var q = new URLSearchParams(location.search), f = q.get('f') || '', t = q.get('t') || '';
+    if (!/^[A-Za-z0-9._-]+$/.test(f)) { document.body.innerHTML = '<p id="err">गलत टेस्ट लिंक।</p>'; return; }
+    var fr = document.createElement('iframe');
+    // allow-same-origin जानबूझकर नहीं: टेस्ट फ़ाइल साइट का localStorage / टोकन नहीं देख पाती
+    fr.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups allow-modals allow-downloads');
+    fr.src = '/files/' + encodeURIComponent(f) + (t ? '?t=' + encodeURIComponent(t) : '');
+    fr.title = 'टेस्ट';
+    document.body.appendChild(fr);
+
+    function ack(win, rid, status, rank) { try { win.postMessage({ type: 'sz-result-ack', rid: rid, status: status, rank: rank || null }, '*'); } catch (e) {} }
+    window.addEventListener('message', function (ev) {
+        if (ev.source !== fr.contentWindow) return;
+        var m = ev.data;
+        if (!m || m.type !== 'sz-result' || !m.data || typeof m.data !== 'object') return;
+        var rid = m.data.rid, tok = '';
+        try { tok = localStorage.getItem('sz-stoken') || ''; } catch (e) {}
+        if (!tok) { ack(ev.source, rid, 'nologin'); return; }
+        fetch('/api/student/result', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Student-Token': tok },
+            body: JSON.stringify(m.data)
+        })
+          .then(function (r) {
+            if (!r.ok) { ack(ev.source, rid, r.status === 401 ? 'nologin' : 'fail'); return; }
+            return fetch('/api/student/rank?f=' + encodeURIComponent(m.data.testId || ''), { headers: { 'X-Student-Token': tok } })
+              .then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; })
+              .then(function (rk) { ack(ev.source, rid, 'ok', rk); });
+          })
+          .catch(function () { ack(ev.source, rid, 'fail'); });
+    });
+})();
+</script>
+</body>
+</html>
