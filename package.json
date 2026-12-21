@@ -1,5 +1,5 @@
 {
- "name":study-zone",
+ "name":"study-zone",
   "private":true,
   "type":"module",
   "dependencies":{
